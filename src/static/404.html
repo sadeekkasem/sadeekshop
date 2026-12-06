@@ -15,6 +15,11 @@
 (function(){
   var NEW = "https://www.noorislamsite.com";
   var path = location.pathname || "/";
+  /* About is a SkillPostApp page. Never send it to the old religious site. */
+  if (path === "/about" || path === "/about/" || path === "/about.html") {
+    location.replace("/about.html");
+    return;
+  }
   /* Exact paths and prefixes that belonged to the religious site.
      Do not catch SkillPostApp's /admin.html. */
   var exact = {
@@ -45,7 +50,7 @@
     "/challenges/", "/projects/", "/profile/", "/moderation/", "/u/"
   ];
   var legacyHome = [
-    "/pricing","/plans","/upgrade","/advertise","/about","/videos","/news",
+    "/pricing","/plans","/upgrade","/advertise","/videos","/news",
     "/search","/challenges","/projects","/friends","/account","/moderation",
     "/posts","/feed","/messages","/chat","/notifications","/settings","/dashboard"
   ];

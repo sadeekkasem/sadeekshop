@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_site"))
 from content import *
 import catalog
+import b2ai
 catalog.prepare_assets(OUT)
 SITE_URL = "https://www.skillpostapp.com/"
 L = "ar"
@@ -66,13 +67,11 @@ def card(p, i):
     pid = p["id"]
     langs = "".join(f'<li class="lg lg-{l}">{tx("lang."+l)}</li>' for l in p["langs"])
     tags = "".join(f'<span class="tag tag-{g}">{tx("tag."+g)}</span>' for g in p["tags"])
-    soon = p.get("status") == "soon"
-    dl = p.get("download") or ""
+    soon, dl, buy_url, buy_via = b2ai.commerce(p, buy_link)
     if soon:
         tags += f'<span class="tag tag-soon">{tx("card.soon")}</span>'
     pr = price(p["price"])
     own = False  # عرض فقط: لا دفع داخل الموقع، البيع عبر روابط المتاجر (Payhip / Etsy / Gumroad / SIKKA)
-    buy_url, buy_via = (("", "") if soon or dl or own else buy_link(p))
     alt_etsy = p.get('etsy') if p.get('etsy') and buy_via != "Etsy" and not soon and not dl and not own else ''
     show_sikka = bool(p.get('sikka') and buy_via != "SIKKA") and not soon and not dl and not own
     gum_ok = bool(p.get('gumroad') and buy_via != "Gumroad" and not soon and not dl and not own)
@@ -132,6 +131,7 @@ def header(pre, cur=""):
           <a href="{pre}#why" data-i18n="nav.why">{e(t("nav.why"))}</a>
           <a href="{pre}#faq" data-i18n="nav.faq">{e(t("nav.faq"))}</a>
           <a href="{pre}#contact" data-i18n="nav.contact">{e(t("nav.contact"))}</a>
+          <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
           <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
           <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
         </div>
@@ -148,6 +148,7 @@ def header(pre, cur=""):
       <a href="{pre}#why" data-i18n="nav.why">{e(t("nav.why"))}</a>
       <a href="{pre}#faq" data-i18n="nav.faq">{e(t("nav.faq"))}</a>
       <a href="{pre}#contact" data-i18n="nav.contact">{e(t("nav.contact"))}</a>
+      <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
       <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
       <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
       <a href="custom-template.html" data-i18n="nav.custom">{e(t("nav.custom"))}</a>
@@ -239,14 +240,13 @@ T["stat.count"] = {"ar": str(len(PRODUCTS)), "en": str(len(PRODUCTS)), "fi": str
 og_url = f'<meta property="og:url" content="{SITE_URL}">\n<link rel="canonical" href="{SITE_URL}">' if SITE_URL else ""
 og_img = (SITE_URL + "assets/og-image.jpg") if SITE_URL else "assets/og-image.jpg"
 
-ld = {"@context":"https://schema.org","@type":"Store","name":"SkillPostApp","email":EMAIL,
-      "address":{"@type":"PostalAddress","addressCountry":"FI"},"sameAs":[ETSY_SHOP, PAYHIP_STORE, SIKKA_SHOP]}
+ld = b2ai.homepage_graph(PRODUCTS, T, SITE_URL, EMAIL, WA_NUMBER, PAYHIP_STORE, ETSY_SHOP, SIKKA_SHOP, buy_link)
 
 FOOT = f'''<footer class="foot">
   <div class="wrap foot-in">
     <div class="brand"><img src="assets/icon-72.png" width="28" height="28" alt="" loading="lazy"><span>SkillPost<b>App</b></span></div>
     <p data-i18n="footer.tagline">{e(t("footer.tagline"))}</p>
-    <p class="foot-links"><a href="{PAYHIP_STORE}" target="_blank" rel="noopener">Payhip</a> · <a href="{ETSY_SHOP}" target="_blank" rel="noopener">Etsy</a> · <a href="{SIKKA_SHOP}" target="_blank" rel="noopener">SIKKA</a> · <a class="yt" href="https://www.youtube.com/@SkillPostAppExcel" target="_blank" rel="noopener"><svg class="yt-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg> <span data-i18n="footer.youtube">{e(t("footer.youtube"))}</span></a> · <a href="mailto:{EMAIL}"><bdi>{EMAIL}</bdi></a> · <a href="privacy.html" data-i18n="footer.privacy">{e(t("footer.privacy"))}</a> · <a href="terms.html" data-i18n="footer.terms">{e(t("footer.terms"))}</a></p>
+    <p class="foot-links"><a href="{PAYHIP_STORE}" target="_blank" rel="noopener">Payhip</a> · <a href="{ETSY_SHOP}" target="_blank" rel="noopener">Etsy</a> · <a href="{SIKKA_SHOP}" target="_blank" rel="noopener">SIKKA</a> · <a class="yt" href="https://www.youtube.com/@SkillPostAppExcel" target="_blank" rel="noopener"><svg class="yt-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg> <span data-i18n="footer.youtube">{e(t("footer.youtube"))}</span></a> · <a href="mailto:{EMAIL}"><bdi>{EMAIL}</bdi></a> · <a href="about.html" data-i18n="footer.about">{e(t("footer.about"))}</a> · <a href="privacy.html" data-i18n="footer.privacy">{e(t("footer.privacy"))}</a> · <a href="terms.html" data-i18n="footer.terms">{e(t("footer.terms"))}</a></p>
     <p class="tm"><span data-i18n="footer.tm">{e(t("footer.tm"))}</span><br>© 2026 SkillPostApp</p>
   </div>
 </footer>'''
@@ -716,7 +716,53 @@ TERMS_SECS = [
 ]
 open(f"{OUT}/privacy.html", "w", encoding="utf-8").write(legal_doc("privacy.html", "legal.privacy.title", "legal.privacy.desc", PRIVACY_SECS))
 open(f"{OUT}/terms.html", "w", encoding="utf-8").write(legal_doc("terms.html", "legal.terms.title", "legal.terms.desc", TERMS_SECS))
-print("written privacy.html and terms.html")
+ABOUT_SECS = [
+    ("about.page.s1.t", "about.page.s1.d"),
+    ("about.page.s2.t", "about.page.s2.d"),
+    ("about.page.s3.t", "about.page.s3.d"),
+    ("about.page.s4.t", "about.page.s4.d"),
+    ("about.page.s5.t", "about.page.s5.d"),
+]
+about_html = legal_doc("about.html", "about.page.title", "about.page.desc", ABOUT_SECS)
+about_html = about_html.replace(
+    f'<p class="lead" data-i18n="about.page.desc">{e(t("about.page.desc"))}</p>',
+    f'<p class="lead" data-i18n="about.page.lead">{e(t("about.page.lead"))}</p>',
+    1)
+open(f"{OUT}/about.html", "w", encoding="utf-8").write(about_html)
+print("written privacy.html, terms.html and about.html")
+
+# ShipOps and data-cleaning: Product/Service JSON-LD from the visible prices on those pages
+WA_URL = f"https://wa.me/{WA_NUMBER}"
+for _slug, _builder, *extra in (
+    ("shipops-sales.html", b2ai.shipops_jsonld, WA_URL),
+    ("data-cleaning.html", b2ai.cleaning_jsonld, EMAIL),
+):
+    _path = os.path.join(OUT, _slug)
+    _raw = open(_path, encoding="utf-8").read()
+    _ld = _builder(_raw, SITE_URL, extra[0])
+    if not _ld.get("offers"):
+        raise SystemExit(f"{_slug}: could not read plan prices for JSON-LD")
+    open(_path, "w", encoding="utf-8").write(b2ai.inject_jsonld(_raw, _ld))
+print("written JSON-LD on shipops-sales.html and data-cleaning.html")
+
+import datetime
+_today = datetime.date.today().isoformat()
+_sitemap_pages = [
+    ("", _today, "weekly", "1.0"),
+    ("custom-template.html", _today, "monthly", "0.8"),
+    ("shipops-sales.html", _today, "monthly", "0.8"),
+    ("data-cleaning.html", _today, "monthly", "0.8"),
+    ("about.html", _today, "monthly", "0.7"),
+    ("privacy.html", _today, "yearly", "0.4"),
+    ("terms.html", _today, "yearly", "0.4"),
+]
+open(f"{OUT}/sitemap.xml", "w", encoding="utf-8").write(b2ai.sitemap_xml(SITE_URL, _today, _sitemap_pages))
+_ship_html = open(os.path.join(OUT, "shipops-sales.html"), encoding="utf-8").read()
+_clean_html = open(os.path.join(OUT, "data-cleaning.html"), encoding="utf-8").read()
+open(f"{OUT}/llms.txt", "w", encoding="utf-8").write(b2ai.llms_text(
+    PRODUCTS, T, SITE_URL, EMAIL, WA_NUMBER, PAYHIP_STORE, ETSY_SHOP, SIKKA_SHOP, buy_link,
+    shipops_html=_ship_html, cleaning_html=_clean_html))
+print("written sitemap.xml and llms.txt")
 
 # ---------- SkillPostApp help widget: knowledge file built from the content above ----------
 import assistant_kb
