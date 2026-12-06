@@ -77,7 +77,7 @@
  "desc_ar": "أتمتة فواتير Gmail إلى ملف محاسبة الماركت على جهازك، مع ضريبة ALV.",
  "desc_en": "Automate Gmail invoices into the market bookkeeping file on your computer, with Finnish VAT (ALV).",
  "desc_fi": "Automaattinen Gmail-laskujen siirto tietokoneesi market-kirjanpitoon, ALV mukana.",
- "price": 10,
+ "price": 5,
  "languages": [
   "ar"
  ],
@@ -88,8 +88,7 @@
  "payhip": "",
  "etsy": "",
  "gumroad": "",
- "sikka": "",
- "status": "soon",
+ "sikka": "https://sikka.me/sadeekshop/product/%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D8%B1%D9%83%D8%AA-%D9%85%D8%B9-n8n-mwxjlpxn",
  "wide": false,
  "demo": []
 },

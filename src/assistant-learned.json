@@ -2402,9 +2402,9 @@
     ]
    },
    "answer": {
-    "ar": "قالب المحاسبة للماركت، وحزمة الأتمتة مع n8n (قريباً):",
-    "en": "Bookkeeping for shops, and the n8n automation pack (coming soon):",
-    "fi": "Kirjanpito kaupoille, sekä n8n-automaatiopaketti (tulossa pian):"
+    "ar": "قالب المحاسبة للماركت، وحزمة الأتمتة مع n8n:",
+    "en": "Bookkeeping for shops, and the n8n automation pack:",
+    "fi": "Kirjanpito kaupoille, sekä n8n-automaatiopaketti:"
    },
    "pids": [
     "finnish-bookkeeping-vat",
@@ -4653,9 +4653,9 @@
     ]
    },
    "answer": {
-    "ar": "محاسبة الماركت مع n8n: أتمتة فواتير Gmail إلى ملف المحاسبة على جهازك، مع ضريبة ALV. تظهر قريباً على الموقع.",
-    "en": "Market Bookkeeping with n8n: automate Gmail invoices into the bookkeeping file on your computer, with Finnish VAT (ALV). Coming soon on the site.",
-    "fi": "Market-kirjanpito n8n:llä: Gmail-laskut automaattisesti tietokoneesi kirjanpitoon, ALV mukana. Tulossa pian sivustolle."
+    "ar": "محاسبة الماركت مع n8n: أتمتة فواتير Gmail إلى ملف المحاسبة على جهازك، مع ضريبة ALV. متاحة على سكة بـ 5$.",
+    "en": "Market Bookkeeping with n8n: automate Gmail invoices into the bookkeeping file on your computer, with Finnish VAT (ALV). Available on SIKKA for $5.",
+    "fi": "Market-kirjanpito n8n:llä: Gmail-laskut automaattisesti tietokoneesi kirjanpitoon, ALV mukana. Saatavilla SIKKAssa hintaan 5 $."
    },
    "pids": [
     "kirjanpito-n8n"
