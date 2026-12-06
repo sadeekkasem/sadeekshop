@@ -405,7 +405,7 @@ T.update({
                          en="Purchases are completed on third-party stores: Payhip, Etsy, SIKKA and Gumroad. This site does not take payments or process card details. After payment you receive the digital file directly from the store you bought from.",
                          fi="Ostot tehdään ulkoisissa kaupoissa: Payhip, Etsy, SIKKA ja Gumroad. Tämä sivusto ei vastaanota maksuja eikä käsittele korttitietoja. Maksun jälkeen saat digitaalisen tiedoston suoraan kaupasta, josta ostit."),
  "about.page.s5.t": dict(ar="التواصل", en="Contact", fi="Yhteystiedot"),
- "about.page.s5.d": dict(ar="للتواصل استخدم البريد الإلكتروني أو واتساب المبيّنين أسفل هذه الصفحة. يمكن الكتابة بالعربية أو الإنجليزية أو الفنلندية.",
-                         en="To contact us, use the email or WhatsApp shown at the bottom of this page. You can write in Arabic, English or Finnish.",
-                         fi="Ota yhteyttä tämän sivun alareunassa olevalla sähköpostilla tai WhatsAppilla. Voit kirjoittaa arabiaksi, englanniksi tai suomeksi."),
+ "about.page.s5.d": dict(ar="للتواصل استخدم البريد الإلكتروني أو واتساب المبيّنين أسفل هذه الصفحة. التواصل بالعربية، وتُقبل الرسائل بالإنجليزية.",
+                         en="To contact us, use the email or WhatsApp shown at the bottom of this page. We reply in Arabic; messages in English are welcome.",
+                         fi="Ota yhteyttä tämän sivun alareunassa olevalla sähköpostilla tai WhatsAppilla. Vastaamme arabiaksi; englanninkieliset viestit ovat tervetulleita."),
 })

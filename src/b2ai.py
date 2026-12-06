@@ -249,6 +249,7 @@ def llms_text(PRODUCTS, T, site_url, email, wa_number, payhip, etsy, sikka, buy_
         "## Contact",
         f"- Email: {email}",
         f"- WhatsApp: {wa}",
+        "- We reply in Arabic; messages in English are welcome.",
         f"- Stores: Payhip {payhip} · Etsy {etsy} · SIKKA {sikka}",
         "",
         "## Sitemap",
