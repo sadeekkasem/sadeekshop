@@ -3039,9 +3039,9 @@
     ]
    },
    "answer": {
-    "ar": "ShipOps نظام لإدارة مكاتب الشحن والحوالات والتحصيل، يعمل من المتصفح بدون تنصيب: البوالص، التحصيل، الحوالات، الصندوق والتسويات — من أي جهاز وبأي وقت. السعر 15$ شهريًا أو 150$ سنويًا للمكتب الواحد.",
-    "en": "ShipOps is a browser-based system for shipping, remittance and collection offices, no installation: waybills, collections, remittances, cash box and settlements, from any device. $15/month or $150/year per office.",
-    "fi": "ShipOps on selainpohjainen järjestelmä lähetys-, rahansiirto- ja perintätoimistoille. 15 $/kk tai 150 $/vuosi toimistoa kohden."
+    "ar": "ShipOps نظام لإدارة مكاتب الشحن والحوالات والتحصيل، يعمل من المتصفح بدون تنصيب: البوالص، التحصيل، الحوالات، الصندوق والتسويات — من أي جهاز وبأي وقت.",
+    "en": "ShipOps is a browser-based system for shipping, remittance and collection offices, no installation: waybills, collections, remittances, cash box and settlements, from any device.",
+    "fi": "ShipOps on selainpohjainen järjestelmä lähetys-, rahansiirto- ja perintätoimistoille."
    },
    "links": [
     {
@@ -3056,7 +3056,8 @@
    "_variants": [
     "شو هو نظام شيب اوبس",
     "what is ShipOps"
-   ]
+   ],
+   "live": "shipops"
   },
   {
    "id": "ship-price",
@@ -3086,9 +3087,9 @@
     ]
    },
    "answer": {
-    "ar": "الأسعار للمكتب الواحد: شهري 15$، أو سنوي 150$ (شهرين مجانًا).",
-    "en": "Per office: $15 monthly, or $150 yearly (two months free).",
-    "fi": "Toimistoa kohden: 15 $/kk tai 150 $/vuosi (kaksi kuukautta ilmaiseksi)."
+    "ar": "أسعار ShipOps للمكتب الواحد:",
+    "en": "ShipOps pricing per office:",
+    "fi": "ShipOps-hinnat toimistoa kohden:"
    },
    "links": [
     {
@@ -3117,7 +3118,8 @@
     "مكتب شحن",
     "برنامج الشحن",
     "lähetysjärjestelmä"
-   ]
+   ],
+   "live": "shipops"
   },
   {
    "id": "ship-branches",
@@ -3144,9 +3146,9 @@
     ]
    },
    "answer": {
-    "ar": "ShipOps: عندك أكثر من فرع؟ تواصل معنا على واتساب أو الإيميل ونرتب لك العرض المناسب. السعر للمكتب الواحد 15$ شهريًا أو 150$ سنويًا.",
-    "en": "ShipOps: have more than one branch? Contact us on WhatsApp or by email and we'll arrange the right offer. The price per office is $15/month or $150/year.",
-    "fi": "ShipOps: useampi toimipiste? Ota yhteyttä, niin sovitaan tarjous. Hinta 15 $/kk tai 150 $/vuosi toimistoa kohden."
+    "ar": "ShipOps: عندك أكثر من فرع؟ تواصل معنا على واتساب أو الإيميل ونرتب لك العرض المناسب. السعر للمكتب الواحد:",
+    "en": "ShipOps: have more than one branch? Contact us on WhatsApp or by email and we will arrange the right offer. The price per office:",
+    "fi": "ShipOps: useampi toimipiste? Ota yhteyttä, niin sovitaan tarjous. Hinta toimistoa kohden:"
    },
    "links": [
     {
@@ -3162,7 +3164,8 @@
     "عندي مكتب شحن بعدة فروع، كم السعر؟",
     "Do you have a plan for multiple branches?"
    ],
-   "contact": true
+   "contact": true,
+   "live": "shipops"
   },
   {
    "id": "ship-pay",
@@ -4618,9 +4621,9 @@
     ]
    },
    "answer": {
-    "ar": "ما لك وما عليك: دفتر ديون عربي في Excel، يظهر قريباً على الموقع.",
-    "en": "What You Are Owed & What You Owe: an Arabic receivables and payables book in Excel. Coming soon on the site.",
-    "fi": "Saatavat ja velat: arabiankielinen velkakirja Excelissä. Tulossa pian sivustolle."
+    "ar": "ما لك وما عليك: دفتر ديون عربي في Excel:",
+    "en": "What You Are Owed & What You Owe: an Arabic receivables and payables book in Excel:",
+    "fi": "Saatavat ja velat: arabiankielinen velkakirja Excelissä:"
    },
    "pids": [
     "ma-laka-wa-ma-alayk"
@@ -4653,9 +4656,9 @@
     ]
    },
    "answer": {
-    "ar": "محاسبة الماركت مع n8n: أتمتة فواتير Gmail إلى ملف المحاسبة على جهازك، مع ضريبة ALV. متاحة على سكة بـ 5$.",
-    "en": "Market Bookkeeping with n8n: automate Gmail invoices into the bookkeeping file on your computer, with Finnish VAT (ALV). Available on SIKKA for $5.",
-    "fi": "Market-kirjanpito n8n:llä: Gmail-laskut automaattisesti tietokoneesi kirjanpitoon, ALV mukana. Saatavilla SIKKAssa hintaan 5 $."
+    "ar": "محاسبة الماركت مع n8n: أتمتة فواتير Gmail إلى ملف المحاسبة على جهازك، مع ضريبة ALV.",
+    "en": "Market Bookkeeping with n8n: automate Gmail invoices into the bookkeeping file on your computer, with Finnish VAT (ALV).",
+    "fi": "Market-kirjanpito n8n:llä: Gmail-laskut automaattisesti tietokoneesi kirjanpitoon, ALV mukana."
    },
    "pids": [
     "kirjanpito-n8n"

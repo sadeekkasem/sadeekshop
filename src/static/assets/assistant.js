@@ -1,8 +1,12 @@
-/* SkillPostApp help widget. Rule-based answers from assets/assistant-kb.json (built from the site content).
-   No external calls, nothing stored or sent: questions stay in this browser tab. */
+/* SkillPostApp help widget. Rule-based answers from assets/assistant-kb.json (built from the same product
+   catalog and ShipOps page as the site cards). Prices, availability and buy links are read from that
+   catalog at runtime, not from stored answer text. Learned Q&A from the questions sheet is merged live.
+   The widget never reveals a template password. Unanswered questions stay in this tab except a short
+   scrubbed note to the questions sheet. */
 (function(){
   "use strict";
-  var me = document.currentScript, base = me ? me.src.replace(/assistant\.js(\?.*)?$/, "") : "assets/";
+  var me = document.currentScript || document.querySelector('script[src*="assistant.js"]');
+  var base = me && me.src ? me.src.replace(/assistant\.js(\?.*)?$/, "") : "assets/";
   var KB = null, root = document.documentElement;
   var U = {
     ar:{title:"مساعد SkillPostApp",sub:"أسئلة القوالب والشراء والتواصل",open:"مساعدة",close:"إغلاق",ph:"اكتب سؤالك…",send:"إرسال",
@@ -152,12 +156,37 @@
     var ps = [];
     if (best.pids) ps = KB.products.filter(function(p){ return best.pids.some(function(x){ return p.id.indexOf(x) === 0; }); });
     if (best.plang) ps = KB.products.filter(function(p){ return best.plang === "*" || p.langs.indexOf(best.plang) >= 0; });
+    text = dropStaleAvail(text, ps);
+    if (best.live === "shipops") {
+      var sp = shipPlansText(l);
+      if (sp) text = (text ? text.replace(/\s*$/, "") + "\n" : "") + sp;
+      if (KB.shipops && KB.shipops.url) lk = lk.concat([{t:u.more+" ShipOps", h:KB.shipops.url}]);
+    }
     if (best.plang) { text += "\n" + ps.map(function(p){ return "• "+p.name[l]+" — "+priceLabel(p,l); }).join("\n"); }
     else if (ps.length) { var parts = ps.map(function(p){ return prodText(p,l,u); });
       text += "\n\n" + parts.map(function(x){ return x.text; }).join("\n\n");
       lk = (parts.length === 1 ? parts[0].links : [].concat.apply([], parts.map(function(x,i){ return x.links.slice(0,1).map(function(k){ return {t:ps[i].name[l].split(/[–(—:]/)[0].trim()+" · "+k.t.split(" ").pop(), h:k.h}; }); }))).concat(lk); }
     if (best.handoff || best.contact) lk = lk.concat(contactLinks(u));
     return {text:text, links:lk, id:best.id};
+  }
+  function dropStaleAvail(text, ps){
+    if (!text || !ps.length || ps.some(function(p){ return p.status==="soon"; })) return text;
+    return text
+      .replace(/[،,]?\s*يظهر قريباً على الموقع\.?/g, "")
+      .replace(/\s*\(قريباً\)/g, "")
+      .replace(/\s*Coming soon on the site\.?/gi, "")
+      .replace(/\s*\(coming soon\)/gi, "")
+      .replace(/\s*Tulossa pian sivustolle\.?/gi, "")
+      .replace(/\s*\(tulossa pian\)/gi, "")
+      .replace(/[ \t]{2,}/g, " ").replace(/\s+([.])/g, "$1").trim();
+  }
+  function shipPlansText(l){
+    var s = KB.shipops;
+    if (!s || !s.plans || !s.plans.length) return "";
+    return U[l].plans + ": " + s.plans.map(function(p){
+      var name = (PLAN[l] && PLAN[l][p.name]) || p.name;
+      return name + " " + p.price + p.cur + (p.tag ? " (" + p.tag + ")" : "");
+    }).join(" · ");
   }
   function prodText(p,l,u){
     var langs = p.langs.map(function(x){ return u.L[x]; }).join("، ".charAt(l==="ar"?0:1) === "،" ? "، " : ", ");
@@ -177,7 +206,7 @@
     var pm = productMatches(qt.concat(qt.slice(1).map(function(w,i){ return qt[i]+w; }).filter(function(w){ return w.length>=8; })));
     if (S.ship >= .8 && (/shipops|شيب/.test(n) || S.ship >= 1.6)) {
       var s = KB.shipops; if (!s) return {text:u.unknown, links:contactLinks(u)};
-      var t = u.ship + "\n" + u.plans + ": " + s.plans.map(function(p){ return (PLAN[l]&&PLAN[l][p.name]||p.name)+" "+p.price+p.cur; }).join(" · ") + (s.pay && l==="ar" ? "\n" + s.pay : "") + "\n" + u.shipSub;
+      var t = u.ship + "\n" + shipPlansText(l) + (s.pay && l==="ar" ? "\n" + s.pay : "") + "\n" + u.shipSub;
       return {text:t, links:[{t:u.more+" ShipOps", h:s.url}].concat(contactLinks(u).slice(0,1))};
     }
     if (S.free >= .8 && KB.free) return {text:u.free+" "+(KB.free.title[l]||"")+"\n"+(KB.free.text[l]||""), links:[{t:u.freeBtn, h:KB.free.url}]};
@@ -227,7 +256,8 @@
     chips.innerHTML = ""; u.chips.forEach(function(c){ var b = document.createElement("button"); b.type = "button"; b.textContent = c; b.addEventListener("click", function(){ ask(c); }); chips.appendChild(b); });
   }
   function load(cb){ if (KB) return cb();
-    fetch(base + "assistant-kb.json", {credentials:"omit"}).then(function(r){ return r.json(); }).then(function(j){ KB = j; sheetAnswers(); cb(); })
+    var kbq = (me && me.getAttribute("data-kb")) ? ("?v=" + me.getAttribute("data-kb")) : "";
+    fetch(base + "assistant-kb.json" + kbq, {credentials:"omit", cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){ KB = j; sheetAnswers(); cb(); })
       .catch(function(){ KB = {products:[],faq:[],cats:{},contact:{whatsapp:"https://wa.me/358402550588",email:"sadeekkasem@gmail.com"},stores:{},custom:{}}; cb(); }); }
   function ask(q){ q = String(q).trim().slice(0,300); if (!q) return; add("me", q);
     load(function(){ var a = answer(q) || {text:U[lang()].unknown, links:contactLinks(U[lang()]), miss:true}; if (a.miss) logMiss(q); setTimeout(function(){ add("it", a.text, a.links); }, 150); }); }

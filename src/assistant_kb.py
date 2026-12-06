@@ -25,8 +25,13 @@ def _shipops(out):
         return None
     raw, title, desc = _page_info(p)
     plans = []
-    for m in re.finditer(r'<div class="plan[^"]*">.*?<h3>(.*?)</h3><div class="p">\s*([\d.,]+)\s*([$€])', raw, re.S):
-        plans.append({"name": _text(m.group(1)), "price": m.group(2), "cur": m.group(3)})
+    for m in re.finditer(
+            r'<div class="plan[^"]*">(?:\s*<span class="tag">(.*?)</span>)?\s*<h3>(.*?)</h3>\s*<div class="p">\s*([\d.,]+)\s*([$€])',
+            raw, re.S):
+        item = {"name": _text(m.group(2)), "price": m.group(3), "cur": m.group(4)}
+        if m.group(1):
+            item["tag"] = _text(m.group(1))
+        plans.append(item)
     pay = re.search(r'class="note"><b>[^<]*</b>(.*?)</p>', raw, re.S)
     feats = [_text(h) for h in re.findall(r'<ul class="fgrid">(.*?)</ul>', raw, re.S)[0:1] for h in re.findall(r"<h3>(.*?)</h3>", h)] if 'class="fgrid"' in raw else []
     return {"url": "shipops-sales.html", "title": title, "desc": desc, "plans": plans,
@@ -69,7 +74,7 @@ def _learned():
             raise SystemExit(f"src/assistant-learned.json entry {i}: needs keywords and an answer in ar, en and fi")
         links = [{"t": l["t"], "h": l["h"]} for l in en.get("links", []) if isinstance(l, dict) and l.get("h")]
         item = {"kw": kw, "a": {l: ans[l] for l in ("ar", "en", "fi")}, "links": links}
-        for k in ("id", "handoff", "contact", "pids", "plang", "ctx"):  # pids/plang: product cards filled in live from products.json
+        for k in ("id", "handoff", "contact", "pids", "plang", "ctx", "live"):  # pids: product cards from the live catalog; live=shipops: prices from the sales page
             if en.get(k):
                 item[k] = en[k]
         res.append(item)

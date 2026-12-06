@@ -735,4 +735,13 @@ for _f in glob.glob(f"{OUT}/*.html"):
     _n = _pat.sub(lambda m: f'{m.group(1)}{m.group(2)}?v={_v(m.group(2))}{m.group(3)}' if _v(m.group(2)) else m.group(0), _s)
     if _n != _s:
         open(_f, "w", encoding="utf-8").write(_n)
+# stamp the knowledge-file hash on the widget script so it never keeps a stale assistant-kb.json
+_kbv = _v("assets/assistant-kb.json")
+if _kbv:
+    _kbpat = re.compile(r'(<script src="assets/assistant\.js\?v=[0-9a-f]+")([\s>])')
+    for _f in glob.glob(f"{OUT}/*.html"):
+        _s = open(_f, encoding="utf-8").read()
+        _n = _kbpat.sub(rf'\1 data-kb="{_kbv}"\2', _s)
+        if _n != _s:
+            open(_f, "w", encoding="utf-8").write(_n)
 print("cache-busted asset links")
