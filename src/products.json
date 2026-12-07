@@ -1121,6 +1121,120 @@
    }
   },
   {
+     "slug": "mishwar-car-expenses",
+     "hidden": false,
+     "name_ar": "مشوار – مصاريف السيارة",
+     "name_en": "Mishwar – Car Expenses",
+     "name_fi": "Mishwar – Autokulut",
+     "desc_ar": "ملف Excel لمصاريف السيارة وسجل الكيلومترات: يحسب استهلاك الوقود لتر/100كم وتكلفة الكيلومتر، وينبّه قبل الصيانة والتأمين والفحص، لحتى 8 سيارات.",
+     "desc_en": "An Excel workbook for car expenses and a kilometre log: it calculates fuel use (L/100 km) and cost per kilometre, and alerts you before service, insurance and inspection, for up to 8 cars.",
+     "desc_fi": "Excel-työkirja auton kuluihin ja kilometriseurantaan: laskee kulutuksen (l/100 km) ja kilometrikustannuksen, ja muistuttaa huollosta, vakuutuksesta ja katsastuksesta, enintään 8 autolle.",
+     "price": 5,
+     "languages": [
+        "ar",
+        "en",
+        "fi"
+     ],
+     "category": "home",
+     "type": "excel",
+     "badges": [],
+     "payhip": "",
+     "etsy": "",
+     "gumroad": "",
+     "sikka": "",
+     "status": "soon",
+     "wide": false,
+     "demo": [
+        {
+           "ar": "الصفحة الرئيسية مع شريط التنقل بين الأوراق وخطوات البدء السريع.",
+           "en": "Home sheet with the sidebar of sheet links and a short getting-started guide.",
+           "fi": "Aloitussivu, jossa on sivupalkki taulukoiden välillä ja lyhyt aloitusohje."
+        },
+        {
+           "ar": "لوحة التحكم: إجمالي التكاليف، تكلفة الكيلومتر، متوسط الاستهلاك، ورسوم بيانية حسب الفئة.",
+           "en": "Dashboard: total costs, cost per kilometre, average fuel use, and charts by category.",
+           "fi": "Kojelauta: kokonaiskulut, kilometrikustannus, keskikulutus ja kaaviot luokittain."
+        },
+        {
+           "ar": "ورقة التنبيهات لمواعيد الصيانة والتأمين والضريبة والفحص: متأخر أو قريب أو سليم.",
+           "en": "Alerts sheet for service, insurance, vehicle tax and inspection: overdue, due soon, or on track.",
+           "fi": "Muistutukset huollosta, vakuutuksesta, ajoneuvoverosta ja katsastuksesta: myöhässä, tulossa tai kunnossa."
+        },
+        {
+           "ar": "سجل الوقود: كل تعبئة مع قراءة العداد، وحساب الاستهلاك لتر/100كم من الخزان الكامل إلى الكامل.",
+           "en": "Fuel log: each fill-up with the odometer reading, and L/100 km calculated from full tank to full tank.",
+           "fi": "Polttoaineloki: jokainen tankkaus mittarilukeman kanssa, ja l/100 km täydestä tankista seuraavaan."
+        },
+        {
+           "ar": "سجل الرحلات للعمل والخاص مع حساب بدل الكيلومتر حسب المعدل الذي تكتبه أنت.",
+           "en": "Trip log for work and private journeys, with a kilometre allowance using the rate you enter.",
+           "fi": "Ajoloki työ- ja yksityismatkoille, sekä kilometrikorvaus itse kirjoittamallasi hinnalla."
+        },
+        {
+           "ar": "التقرير السنوي الجاهز للطباعة لكل سيارة أو لكل السيارات.",
+           "en": "A printable yearly report for one car or for all cars.",
+           "fi": "Tulostettava vuosiraportti yhdelle autolle tai kaikille autoille."
+        }
+     ]
+  },
+  {
+     "slug": "miaad-subscriptions-bills",
+     "hidden": false,
+     "name_ar": "ميعاد – الاشتراكات والفواتير",
+     "name_en": "Miaad – Subscriptions & Bills",
+     "name_fi": "Miaad – Tilaukset ja laskut",
+     "desc_ar": "ملف Excel لمتابعة الاشتراكات والفواتير: تقويم دفعات، تنبيهات للاستحقاق والمتأخر، ولوحة بالالتزام الشهري والسنوي.",
+     "desc_en": "An Excel workbook for subscriptions and bills: a payment calendar, due and overdue alerts, and a dashboard of monthly and yearly commitments.",
+     "desc_fi": "Excel-työkirja tilauksille ja laskuille: maksukalenteri, eräpäivä- ja myöhässä-muistutukset, sekä kojelauta kuukausi- ja vuosikuluista.",
+     "price": 5,
+     "languages": [
+        "ar",
+        "en",
+        "fi"
+     ],
+     "category": "home",
+     "type": "excel",
+     "badges": [],
+     "payhip": "",
+     "etsy": "",
+     "gumroad": "",
+     "sikka": "",
+     "status": "soon",
+     "wide": false,
+     "demo": [
+        {
+           "ar": "الصفحة الرئيسية مع شريط التنقل بين الأوراق وملخص سريع للبدء.",
+           "en": "Home sheet with the sidebar of sheet links and a short overview.",
+           "fi": "Aloitussivu, jossa on sivupalkki taulukoiden välillä ja lyhyt yleiskuva."
+        },
+        {
+           "ar": "لوحة التحكم: الالتزام الشهري والسنوي، المستحق قريباً، المتأخرات، والتوفير من الإلغاء.",
+           "en": "Dashboard: monthly and yearly commitments, amounts due soon, arrears, and savings from cancellations.",
+           "fi": "Kojelauta: kuukausi- ja vuosikulut, pian erääntyvät, myöhässä olevat, sekä säästö peruutuksista."
+        },
+        {
+           "ar": "تقويم الدفعات حسب السنة والشهر، مع المبلغ الكامل المستحق في كل يوم.",
+           "en": "Payment calendar by year and month, showing the full amount due on each day.",
+           "fi": "Maksukalenteri vuoden ja kuukauden mukaan, kunkin päivän täydellä summalla."
+        },
+        {
+           "ar": "سجل الفواتير مع تاريخ الاستحقاق والحالة.",
+           "en": "Bills log with the due date and status.",
+           "fi": "Laskuloki eräpäivän ja tilan kanssa."
+        },
+        {
+           "ar": "ورقة التنبيهات للاستحقاقات القريبة والفواتير المتأخرة.",
+           "en": "Alerts sheet for upcoming due dates and overdue bills.",
+           "fi": "Muistutukset tulevista eräpäivistä ja myöhässä olevista laskuista."
+        },
+        {
+           "ar": "التقرير السنوي للاشتراكات والفواتير المدفوعة.",
+           "en": "Yearly report of subscriptions and paid bills.",
+           "fi": "Vuosiraportti tilauksista ja maksetuista laskuista."
+        }
+     ]
+  },
+  {
    "slug": "installments-pro-ar",
    "hidden": false,
    "name_ar": "نظام الأقساط والمديونيات",
