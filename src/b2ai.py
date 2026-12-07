@@ -6,7 +6,7 @@ from urllib.parse import urljoin
 
 IN_STOCK = "https://schema.org/InStock"
 PRE_ORDER = "https://schema.org/PreOrder"
-YOUTUBE = "https://www.youtube.com/@SkillPostAppExcel"
+YOUTUBE = "https://www.youtube.com/@SadeekShopExcel"
 
 
 def abs_url(site_url, href):
