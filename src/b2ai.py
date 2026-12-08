@@ -58,7 +58,7 @@ def product_node(p, site_url, lang, buy_link):
         "@id": site_url + "#product-" + p["id"],
         "name": name,
         "description": desc,
-        "url": site_url + "#products",
+        "url": site_url + "product-" + p["id"] + ".html",
         "offers": offer,
     }
     if p.get("id"):

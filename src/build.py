@@ -72,6 +72,9 @@ VIDEOS = {
     "miaad-subscriptions-bills": "miaad-subscriptions-bills",  # «ميعاد – الاشتراكات والفواتير»
 }
 
+def page_of(pid):
+    return f"product-{pid}.html"
+
 def card(p, i):
     pid = p["id"]
     langs = "".join(f'<li class="lg lg-{l}">{tx("lang."+l)}</li>' for l in p["langs"])
@@ -119,7 +122,7 @@ def card(p, i):
   {media}
   <div class="card-body">
     <ul class="langs">{langs}</ul>
-    <h3 class="card-title" data-i18n="p.{pid}.name">{e(t(f"p.{pid}.name"))}</h3>
+    <h3 class="card-title"><a href="{page_of(pid)}" data-i18n="p.{pid}.name">{e(t(f"p.{pid}.name"))}</a></h3>
     <p class="card-text" data-i18n="p.{pid}.ben">{e(t(f"p.{pid}.ben"))}</p>
     <div class="card-foot">
       <div class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div>
@@ -769,6 +772,130 @@ about_html = about_html.replace(
 open(f"{OUT}/about.html", "w", encoding="utf-8").write(about_html)
 print("written privacy.html, terms.html and about.html")
 
+# ---------- one page per product (so each template can be found on Google by its own name) ----------
+T.update({
+    "pp.back":   {"ar": "كل القوالب", "en": "All templates", "fi": "Kaikki pohjat"},
+    "pp.langs":  {"ar": "لغات القالب", "en": "Template languages", "fi": "Pohjan kielet"},
+    "pp.price":  {"ar": "السعر", "en": "Price", "fi": "Hinta"},
+    "pp.shots":  {"ar": "من داخل الملف", "en": "Inside the file", "fi": "Tiedoston sisältä"},
+    "pp.more":   {"ar": "قوالب أخرى قد تهمك", "en": "You may also like", "fi": "Saatat pitää myös näistä"},
+    "pp.customq":{"ar": "تحتاج تعديلًا يناسب عملك؟", "en": "Need it adapted to your business?", "fi": "Tarvitsetko muokkauksia yrityksellesi?"},
+    "pp.customa":{"ar": "اطلب قالبًا خاصًا", "en": "Request a custom template", "fi": "Pyydä räätälöity pohja"},
+})
+
+def product_jsonld(p, url, img):
+    node = b2ai.product_node(p, SITE_URL, L, buy_link)
+    node["@id"] = url + "#product"
+    node["url"] = url
+    node["image"] = img
+    node["brand"] = {"@type": "Brand", "name": "SkillPostApp"}
+    crumbs = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "SkillPostApp", "item": SITE_URL},
+        {"@type": "ListItem", "position": 2, "name": node["name"], "item": url}]}
+    return {"@context": "https://schema.org", "@graph": [node, crumbs]}
+
+def product_doc(p):
+    pid = p["id"]
+    slug = page_of(pid)
+    url = SITE_URL + slug
+    name_k, ben_k = f"p.{pid}.name", f"p.{pid}.ben"
+    img = SITE_URL + f"assets/img/{pid}-800.webp"
+    title = f"{t(name_k)} | SkillPostApp"
+    T[f"pp.{pid}.title"] = {l: f"{T[name_k][l]} | SkillPostApp" for l in ("ar", "en", "fi")}
+    soon, dl, buy_url, buy_via = b2ai.commerce(p, buy_link)
+    pr = price(p["price"])
+    if dl:
+        action = f'<a class="btn btn-dl" href="{e(dl)}" download>{icon("download")}{tx("card.download")}</a>'
+    elif soon or not buy_url:
+        action = f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' if soon else ''
+    else:
+        action = f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>'
+    others = []
+    if not soon and not dl:
+        for k, lab in (("etsy", "Etsy"), ("gumroad", "Gumroad"), ("sikka", "SIKKA")):
+            if p.get(k) and buy_via != lab:
+                others.append(f'<a class="store" href="{e(p[k])}" target="_blank" rel="noopener">{lab}</a>')
+    df = {k: v for k, v in (p.get("demo_files") or {}).items() if k in ("ar", "en", "fi") and v}
+    try_btn = ''
+    if df and not soon and not dl:
+        th = df.get(L) or df.get("ar") or df.get("en") or df.get("fi")
+        try_btn = f'<a class="btn btn-demo" href="{e(th)}" data-demo=\'{json.dumps(df, ensure_ascii=False)}\' target="_blank" rel="noopener">{tx("card.try")}</a>'
+    langs = "".join(f'<li class="lg lg-{l}">{tx("lang."+l)}</li>' for l in p["langs"])
+    tags = "".join(f'<span class="tag tag-{g}">{tx("tag."+g)}</span>' for g in p["tags"])
+    shots = []
+    for n, (cen, car, cfi) in enumerate(p["demo"], 1):
+        if not os.path.exists(os.path.join(OUT, "assets", "demo", f"{pid}-{n}.webp")):
+            continue
+        ck = f"pp.{pid}.cap{n}"
+        T[ck] = {"ar": car or cen, "en": cen or car, "fi": cfi or cen or car}
+        shots.append(f'<figure class="pp-shot"><img src="assets/demo/{pid}-{n}.webp" loading="lazy" decoding="async" alt="{e(t(ck))}" data-alt-key="{ck}">'
+                     f'<figcaption data-i18n="{ck}">{e(t(ck))}</figcaption></figure>')
+    shots_html = (f'<section class="sec"><div class="wrap"><h2 class="pp-h2">{tx("pp.shots")}</h2><div class="pp-shots">{"".join(shots)}</div></div></section>') if shots else ''
+    rel = [q for q in PRODUCTS if q["id"] != pid and q["cat"] == p["cat"]][:3]
+    rel += [q for q in PRODUCTS if q["id"] != pid and q not in rel][:3 - len(rel)]
+    rel_html = "".join(f'<a class="pp-rel" href="{page_of(q["id"])}"><img src="assets/img/{q["id"]}-480.webp" loading="lazy" decoding="async" width="480" height="360" alt=""><span data-i18n="p.{q["id"]}.name">{e(t("p."+q["id"]+".name"))}</span></a>' for q in rel)
+    ld = json.dumps(product_jsonld(p, url, img), ensure_ascii=False).replace("</", "<\\/")
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="pp.{pid}.title">{e(title)}</title>
+<meta name="description" content="{e(t(ben_k))}" data-i18n-content="{ben_k}">
+<meta name="theme-color" content="#0e5a35">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="SkillPostApp">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(t(ben_k))}">
+<meta property="og:image" content="{img}">
+<meta property="og:url" content="{url}">
+<meta property="product:price:amount" content="{p['price']}"><meta property="product:price:currency" content="EUR">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/fonts/cairo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/theme.css">
+<script type="application/ld+json">{ld}</script>
+<script data-goatcounter="https://sadeekshop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="page-product">
+<a class="skip" href="#main" data-i18n="skip">{e(t("skip"))}</a>
+{header("index.html")}
+<main id="main">
+<nav class="wrap pp-crumbs" aria-label="breadcrumb"><a href="index.html#products">{tx("pp.back")}</a> <span aria-hidden="true">›</span> <span data-i18n="{name_k}">{e(t(name_k))}</span></nav>
+<section class="sec pp-top">
+  <div class="wrap pp-grid">
+    <div class="pp-media">
+      <img src="assets/img/{pid}-800.webp" srcset="assets/img/{pid}-480.webp 480w, assets/img/{pid}-800.webp 800w" sizes="(max-width:800px) 92vw, 560px" width="800" height="600" decoding="async" alt="{e(t(name_k))}" data-alt-key="{name_k}">
+      {('<div class="tags">'+tags+'</div>') if tags else ''}
+    </div>
+    <div class="pp-info">
+      <h1 data-i18n="{name_k}">{e(t(name_k))}</h1>
+      <p class="lead" data-i18n="{ben_k}">{e(t(ben_k))}</p>
+      <div class="pp-row">{tx("pp.langs","b")}<ul class="langs">{langs}</ul></div>
+      <div class="pp-row">{tx("pp.price","b")}<div class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div></div>
+      <div class="actions pp-actions">{try_btn}{action}</div>
+      {('<div class="stores-alt">'+tx("card.also","span","also")+" ".join(others)+'</div>') if others else ''}
+      <p class="pp-custom">{tx("pp.customq")} <a href="custom-template.html">{tx("pp.customa")}</a></p>
+    </div>
+  </div>
+</section>
+{shots_html}
+<section class="sec"><div class="wrap"><h2 class="pp-h2">{tx("pp.more")}</h2><div class="pp-rels">{rel_html}</div></div></section>
+</main>
+{FOOT}
+<script>window.I18N={json.dumps(T, ensure_ascii=False, separators=(",",":")).replace("</","<\\/")};</script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
+"""
+
+for _p in PRODUCTS:
+    open(f"{OUT}/{page_of(_p['id'])}", "w", encoding="utf-8").write(product_doc(_p))
+print(f"written {len(PRODUCTS)} product pages")
+
 # ShipOps and data-cleaning: Product/Service JSON-LD from the visible prices on those pages
 WA_URL = f"https://wa.me/{WA_NUMBER}"
 for _slug, _builder, *extra in (
@@ -794,6 +921,7 @@ _sitemap_pages = [
     ("privacy.html", _today, "yearly", "0.4"),
     ("terms.html", _today, "yearly", "0.4"),
 ]
+_sitemap_pages += [(page_of(_p["id"]), _today, "monthly", "0.9") for _p in PRODUCTS]
 open(f"{OUT}/sitemap.xml", "w", encoding="utf-8").write(b2ai.sitemap_xml(SITE_URL, _today, _sitemap_pages))
 _ship_html = open(os.path.join(OUT, "shipops-sales.html"), encoding="utf-8").read()
 _clean_html = open(os.path.join(OUT, "data-cleaning.html"), encoding="utf-8").read()
