@@ -63,6 +63,12 @@ def buy_link(p):
         return p["store_url"], (urlparse(p["store_url"]).hostname or "").removeprefix("www.")
     return "", ""
 
+# Product videos (vertical 9:16 mp4 + poster jpg in src/static/assets/video/). slug -> file name.
+VIDEOS = {
+    "free-dish-cost": "free-dish-cost",                 # «حاسبة تكلفة الطبق المجانية»
+    "finnish-bookkeeping-vat": "finnish-bookkeeping-vat",  # «محاسبة الماركت وضريبة القيمة المضافة الفنلندية (ALV)»
+}
+
 def card(p, i):
     pid = p["id"]
     langs = "".join(f'<li class="lg lg-{l}">{tx("lang."+l)}</li>' for l in p["langs"])
@@ -99,6 +105,12 @@ def card(p, i):
             f'<a class="btn btn-demo" href="{e(try_href)}" data-demo=\'{json.dumps(df, ensure_ascii=False)}\' '
             f'target="_blank" rel="noopener">{tx("card.try")}</a>'
         )
+    video_btn = ''
+    if pid in VIDEOS:
+        video_btn = (
+            f'<button type="button" class="btn btn-video" data-pv-open="{e(pid)}" aria-haspopup="dialog" aria-controls="pvDlg">'
+            f'{icon("play")}{tx("card.video")}</button>'
+        )
     return f'''
 <article class="card{' wide' if pid in WIDE else ''}" data-cat="{p['cat']}" data-type="{p['type']}" data-pid="{pid}">
   {media}
@@ -109,7 +121,7 @@ def card(p, i):
     <div class="card-foot">
       <div class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div>
       <div class="actions">
-        {cart_btn}{try_btn}{action}
+        {cart_btn}{video_btn}{try_btn}{action}
       </div>
     </div>
 {alt}
@@ -250,6 +262,28 @@ FOOT = f'''<footer class="foot">
     <p class="tm"><span data-i18n="footer.tm">{e(t("footer.tm"))}</span><br>© 2026 SkillPostApp</p>
   </div>
 </footer>'''
+
+PV_ITEMS = []
+for _p in PRODUCTS:
+    _v = VIDEOS.get(_p["id"])
+    if not _v: continue
+    for _ext in (".mp4", "-poster.jpg"):
+        assert os.path.exists(f"{OUT}/assets/video/{_v}{_ext}"), f"assets/video/{_v}{_ext}"
+    PV_ITEMS.append(
+        f'<figure class="pv-item" data-pv-pid="{e(_p["id"])}">'
+        f'<video class="pv-video" controls playsinline preload="none" poster="assets/video/{_v}-poster.jpg" width="1080" height="1920">'
+        f'<source src="assets/video/{_v}.mp4" type="video/mp4"></video>'
+        f'<figcaption class="pv-title" data-i18n="p.{_p["id"]}.name">{e(_p["name"]["ar"])}</figcaption></figure>')
+PV_DLG = (f'''<dialog class="pv-dlg" id="pvDlg" aria-labelledby="pvDlgTitle">
+  <div class="pv-box">
+    <div class="pv-head">
+      <p class="pv-kicker" id="pvDlgTitle" data-i18n="video.title">{e(t("video.title"))}</p>
+      <button type="button" class="pv-close" data-pv-close aria-label="{e(t("video.close"))}" data-i18n-aria="video.close">{icon("x")}</button>
+    </div>
+    {"".join(PV_ITEMS)}
+  </div>
+</dialog>''' if PV_ITEMS else "")
+PV_JS = '<script src="assets/video.js" defer></script>\n' if PV_ITEMS else ""
 
 doc = f'''<!doctype html>
 <html lang="ar" dir="rtl">
@@ -454,7 +488,8 @@ doc = f'''<!doctype html>
 <script src="assets/demo.js" defer></script>
 <script src="assets/fx.js" defer></script>
 <script src="assets/track.js" defer></script>
-</body>
+{PV_DLG}
+{PV_JS}</body>
 </html>
 '''
 open(f"{OUT}/index.html", "w", encoding="utf-8").write(doc)
