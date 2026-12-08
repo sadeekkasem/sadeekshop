@@ -68,6 +68,8 @@ VIDEOS = {
     "free-dish-cost": "free-dish-cost",                 # «حاسبة تكلفة الطبق المجانية»
     "finnish-bookkeeping-vat": "finnish-bookkeeping-vat",  # «محاسبة الماركت وضريبة القيمة المضافة الفنلندية (ALV)»
     "family-expense-tracker": "family-expense-tracker",  # «ميزانية الأسرة ومتابعة المصاريف»
+    "mishwar-car-expenses": "mishwar-car-expenses",  # «مشوار – مصاريف السيارة»
+    "miaad-subscriptions-bills": "miaad-subscriptions-bills",  # «ميعاد – الاشتراكات والفواتير»
 }
 
 def card(p, i):
