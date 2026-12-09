@@ -50,6 +50,7 @@ def product_node(p, site_url, lang, buy_link):
         "price": schema_price(p["price"]),
         "priceCurrency": "EUR",
         "availability": avail,
+        **digital_offer_extras(),
     }
     if offer_url:
         offer["url"] = offer_url
@@ -59,6 +60,8 @@ def product_node(p, site_url, lang, buy_link):
         "name": name,
         "description": desc,
         "url": site_url + "product-" + p["id"] + ".html",
+        "image": site_url + "assets/img/" + p["id"] + "-800.webp",
+        "brand": BRAND,
         "offers": offer,
     }
     if p.get("id"):
@@ -143,6 +146,31 @@ def offers_from_plans(html, cur_map=("$", "USD"), euro_map=("€", "EUR")):
         cur = "USD" if sym == "$" else "EUR"
         offers.append({"@type": "Offer", "name": name, "price": price_n, "priceCurrency": cur, "availability": IN_STOCK})
     return offers
+
+# Digital files: delivered instantly by download, no physical shipping, returns not accepted
+# (same as the FAQ and terms). Countries = main markets; Google needs explicit codes.
+MARKETS = ["FI", "SE", "DE", "NL", "GB", "US", "SA", "AE", "KW", "QA", "BH", "OM", "JO", "EG", "IQ", "LB", "MA", "DZ", "TN"]
+BRAND = {"@type": "Brand", "name": "SkillPostApp"}
+
+
+def digital_offer_extras():
+    return {
+        "shippingDetails": {
+            "@type": "OfferShippingDetails",
+            "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": "EUR"},
+            "shippingDestination": [{"@type": "DefinedRegion", "addressCountry": c} for c in MARKETS],
+            "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"},
+                "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"},
+            },
+        },
+        "hasMerchantReturnPolicy": {
+            "@type": "MerchantReturnPolicy",
+            "applicableCountry": MARKETS,
+            "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
+        },
+    }
 
 
 def inject_jsonld(html, obj):
