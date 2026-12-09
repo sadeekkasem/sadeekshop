@@ -149,6 +149,7 @@ def header(pre, cur=""):
           <a href="{pre}#why" data-i18n="nav.why">{e(t("nav.why"))}</a>
           <a href="{pre}#faq" data-i18n="nav.faq">{e(t("nav.faq"))}</a>
           <a href="{pre}#contact" data-i18n="nav.contact">{e(t("nav.contact"))}</a>
+          <a href="articles.html" data-i18n="nav.articles">{e(t("nav.articles"))}</a>
           <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
           <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
           <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
@@ -166,6 +167,7 @@ def header(pre, cur=""):
       <a href="{pre}#why" data-i18n="nav.why">{e(t("nav.why"))}</a>
       <a href="{pre}#faq" data-i18n="nav.faq">{e(t("nav.faq"))}</a>
       <a href="{pre}#contact" data-i18n="nav.contact">{e(t("nav.contact"))}</a>
+      <a href="articles.html" data-i18n="nav.articles">{e(t("nav.articles"))}</a>
       <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
       <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
       <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
@@ -896,6 +898,116 @@ for _p in PRODUCTS:
     open(f"{OUT}/{page_of(_p['id'])}", "w", encoding="utf-8").write(product_doc(_p))
 print(f"written {len(PRODUCTS)} product pages")
 
+# ---------- articles (guides that answer real searches and lead to a template) ----------
+from articles import ARTICLES
+T.update({
+    "art.read":  {"ar": "اقرأ الدليل", "en": "Read the guide", "fi": "Lue opas"},
+    "art.lead":  {"ar": "أدلة عملية بالعربي لإدارة محلك وحساباتك في Excel.", "en": "Practical guides (in Arabic) for running your shop and books in Excel.", "fi": "Käytännön oppaita (arabiaksi) kaupan ja kirjanpidon hoitoon Excelissä."},
+    "art.cta":   {"ar": "القالب الجاهز لهذا الدليل", "en": "The ready-made template for this guide", "fi": "Valmis pohja tähän oppaaseen"},
+    "art.more":  {"ar": "أدلة أخرى", "en": "More guides", "fi": "Lisää oppaita"},
+})
+_PBYID = {q["id"]: q for q in PRODUCTS}
+
+def _page_head(title, desc, url, og_type="article", img=None, ld=None):
+    ld_tag = ('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + '</script>') if ld else ''
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="theme-color" content="#0e5a35">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="SkillPostApp">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{img or og_img}">
+<meta property="og:url" content="{url}">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/fonts/cairo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/theme.css">
+{ld_tag}
+<script data-goatcounter="https://sadeekshop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>"""
+
+def _page_tail():
+    i18n = json.dumps(T, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f"""{FOOT}
+<script>window.I18N={i18n};</script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
+"""
+
+def article_doc(a):
+    url = SITE_URL + f"article-{a['slug']}.html"
+    p = _PBYID.get(a["product"])
+    img = SITE_URL + f"assets/img/{p['id']}-800.webp" if p else og_img
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"],
+          "datePublished": a["date"], "dateModified": a["date"], "inLanguage": "ar", "image": img,
+          "mainEntityOfPage": url, "author": {"@type": "Organization", "name": "SkillPostApp", "url": SITE_URL},
+          "publisher": {"@type": "Organization", "name": "SkillPostApp", "url": SITE_URL}}
+    cta = ""
+    if p:
+        pid = p["id"]
+        soon, dl, buy_url, buy_via = b2ai.commerce(p, buy_link)
+        df = {k: v for k, v in (p.get("demo_files") or {}).items() if v}
+        try_btn = (f'<a class="btn btn-demo" href="{e(df.get("ar") or next(iter(df.values())))}" target="_blank" rel="noopener">{tx("card.try")}</a>') if df else ""
+        buy_btn = (f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>') if buy_url else ""
+        pr = price(p["price"])
+        name_k, ben_k = f"p.{pid}.name", f"p.{pid}.ben"
+        cta = f"""<aside class="art-cta">
+  <a class="art-cta-img" href="{page_of(pid)}"><img src="assets/img/{pid}-480.webp" width="480" height="360" loading="lazy" decoding="async" alt="{e(t(name_k))}"></a>
+  <div>
+    <div class="art-cta-k">{tx("art.cta")}</div>
+    <h3><a href="{page_of(pid)}" data-i18n="{name_k}">{e(t(name_k))}</a></h3>
+    <p data-i18n="{ben_k}">{e(t(ben_k))}</p>
+    <div class="actions pp-actions"><span class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></span>{try_btn}{buy_btn}</div>
+  </div>
+</aside>"""
+    others = "".join(f'<li><a href="article-{o["slug"]}.html">{e(o["title"])}</a></li>' for o in ARTICLES if o["slug"] != a["slug"])
+    more = (f'<h2>{tx("art.more")}</h2><ul class="art-list">{others}</ul>') if others else ''
+    return _page_head(a["title"] + " | SkillPostApp", a["desc"], url, "article", img, ld) + f"""
+<body class="page-article">
+<a class="skip" href="#main" data-i18n="skip">{e(t("skip"))}</a>
+{header("index.html")}
+<main id="main">
+<nav class="wrap narrow pp-crumbs" aria-label="breadcrumb"><a href="articles.html">{tx("nav.articles")}</a></nav>
+<article class="sec"><div class="wrap narrow art">
+  <h1>{e(a["title"])}</h1>
+  <p class="art-desc">{e(a["desc"])}</p>
+  {a["body"]}
+  {cta}
+  {more}
+</div></article>
+</main>
+""" + _page_tail()
+
+def articles_index():
+    url = SITE_URL + "articles.html"
+    cards = "".join(f'<li class="art-card"><a href="article-{a["slug"]}.html"><h2>{e(a["title"])}</h2><p>{e(a["desc"])}</p><span class="art-go">{tx("art.read")} ←</span></a></li>' for a in ARTICLES)
+    return _page_head("مقالات ودروس Excel للمحلات والمشاريع الصغيرة | SkillPostApp", t("art.lead"), url, "website") + f"""
+<body class="page-article">
+<a class="skip" href="#main" data-i18n="skip">{e(t("skip"))}</a>
+{header("index.html")}
+<main id="main">
+<section class="req-hero"><div class="wrap narrow"><h1 data-i18n="nav.articles">{e(t("nav.articles"))}</h1><p class="lead" data-i18n="art.lead">{e(t("art.lead"))}</p></div></section>
+<section class="sec"><div class="wrap narrow"><ul class="art-cards">{cards}</ul></div></section>
+</main>
+""" + _page_tail()
+
+for _a in ARTICLES:
+    if _a["product"] not in _PBYID:
+        raise SystemExit(f"article {_a['slug']}: product {_a['product']} is not on the site")
+    open(f"{OUT}/article-{_a['slug']}.html", "w", encoding="utf-8").write(article_doc(_a))
+open(f"{OUT}/articles.html", "w", encoding="utf-8").write(articles_index())
+print(f"written {len(ARTICLES)} articles and articles.html")
+
 # ShipOps and data-cleaning: Product/Service JSON-LD from the visible prices on those pages
 WA_URL = f"https://wa.me/{WA_NUMBER}"
 for _slug, _builder, *extra in (
@@ -922,6 +1034,7 @@ _sitemap_pages = [
     ("terms.html", _today, "yearly", "0.4"),
 ]
 _sitemap_pages += [(page_of(_p["id"]), _today, "monthly", "0.9") for _p in PRODUCTS]
+_sitemap_pages += [("articles.html", _today, "weekly", "0.8")] + [("article-" + _a["slug"] + ".html", _a["date"], "monthly", "0.8") for _a in ARTICLES]
 open(f"{OUT}/sitemap.xml", "w", encoding="utf-8").write(b2ai.sitemap_xml(SITE_URL, _today, _sitemap_pages))
 _ship_html = open(os.path.join(OUT, "shipops-sales.html"), encoding="utf-8").read()
 _clean_html = open(os.path.join(OUT, "data-cleaning.html"), encoding="utf-8").read()
