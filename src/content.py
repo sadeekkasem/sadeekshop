@@ -384,6 +384,7 @@ T.update({
 T.update({
  "nav.about": dict(ar="من نحن", en="About", fi="Tietoa meistä"),
  "nav.articles": dict(ar="مقالات ودروس", en="Guides", fi="Oppaat"),
+ "nav.functions": dict(ar="دوال Excel", en="Excel functions", fi="Excel-funktiot"),
  "footer.about": dict(ar="من نحن", en="About", fi="Tietoa meistä"),
  "about.page.title": dict(ar="من نحن | ⁦SkillPostApp⁩", en="About us | SkillPostApp", fi="Tietoa meistä | SkillPostApp"),
  "about.page.desc": dict(ar="⁦SkillPostApp⁩ (⁦SadeekShop⁩): متجر قوالب ⁦Excel⁩ وأدوات لأصحاب المشاريع الصغيرة، يديره صادق (⁦Sadeek Trablsia⁩) من فنلندا.",

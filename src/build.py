@@ -150,6 +150,7 @@ def header(pre, cur=""):
           <a href="{pre}#faq" data-i18n="nav.faq">{e(t("nav.faq"))}</a>
           <a href="{pre}#contact" data-i18n="nav.contact">{e(t("nav.contact"))}</a>
           <a href="articles.html" data-i18n="nav.articles">{e(t("nav.articles"))}</a>
+          <a href="excel-functions.html" data-i18n="nav.functions">{e(t("nav.functions"))}</a>
           <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
           <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
           <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
@@ -168,6 +169,7 @@ def header(pre, cur=""):
       <a href="{pre}#faq" data-i18n="nav.faq">{e(t("nav.faq"))}</a>
       <a href="{pre}#contact" data-i18n="nav.contact">{e(t("nav.contact"))}</a>
       <a href="articles.html" data-i18n="nav.articles">{e(t("nav.articles"))}</a>
+      <a href="excel-functions.html" data-i18n="nav.functions">{e(t("nav.functions"))}</a>
       <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
       <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
       <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
@@ -1008,6 +1010,172 @@ for _a in ARTICLES:
 open(f"{OUT}/articles.html", "w", encoding="utf-8").write(articles_index())
 print(f"written {len(ARTICLES)} articles and articles.html")
 
+# ---------- Excel function guides: excel-<slug>.html + excel-functions.html ----------
+from functions import FUNCTIONS
+T.update({
+    "nav.functions": {"ar": "دوال Excel", "en": "Excel functions", "fi": "Excel-funktiot"},
+})
+
+def product_cta(p, kicker):
+    pid = p["id"]
+    soon, dl, buy_url, buy_via = b2ai.commerce(p, buy_link)
+    df = {k: v for k, v in (p.get("demo_files") or {}).items() if v}
+    try_btn = (f'<a class="btn btn-demo" href="{e(df.get("ar") or next(iter(df.values())))}" target="_blank" rel="noopener">{tx("card.try")}</a>') if df else ""
+    buy_btn = (f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>') if buy_url else ""
+    pr = price(p["price"])
+    name_k, ben_k = f"p.{pid}.name", f"p.{pid}.ben"
+    return f"""<aside class="art-cta">
+  <a class="art-cta-img" href="{page_of(pid)}"><img src="assets/img/{pid}-480.webp" width="480" height="360" loading="lazy" decoding="async" alt="{e(t(name_k))}"></a>
+  <div>
+    <div class="art-cta-k">{e(kicker)}</div>
+    <h3><a href="{page_of(pid)}" data-i18n="{name_k}">{e(t(name_k))}</a></h3>
+    <p data-i18n="{ben_k}">{e(t(ben_k))}</p>
+    <div class="actions pp-actions"><span class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></span>{try_btn}{buy_btn}</div>
+  </div>
+</aside>"""
+
+def _fn_syntax(f):
+    s = e(f["syntax"])
+    for i, (arg, _, _) in enumerate(f["parts"]):
+        if "," in arg:
+            continue
+        s = s.replace(e(arg), f'<span class="fa{i}">{e(arg)}</span>', 1)
+    return s
+
+def _fn_table(f):
+    tb = f["table"]; r0 = tb["first_row"]
+    cols = "ABC"
+    h = '<tr><th></th>' + "".join(f"<th>{c}</th>" for c in cols) + '</tr>'
+    h += f'<tr class="hd"><td class="rn">{r0-1}</td>' + "".join(f"<td>{e(x)}</td>" for x in tb["head"]) + '</tr>'
+    for i, r in enumerate(tb["rows"]):
+        h += f'<tr data-i="{i}"><td class="rn">{r0+i}</td>' + "".join(f"<td>{e(x)}</td>" for x in r) + '</tr>'
+    return f'<div class="xl-wrap"><table class="xl" dir="ltr">{h}</table></div>'
+
+def _fn_try(f):
+    rows = json.dumps(f["table"]["rows"], ensure_ascii=False)
+    if f["try"]["type"] == "lookup":
+        opts = "".join(f'<option{" selected" if r[0]=="قهوة" else ""}>{e(r[0])}</option>' for r in f["table"]["rows"])
+        ctrl = f'''<label>الصنف (B11) <select id="fnA">{opts}</select></label>
+<label>رقم العمود <select id="fnB"><option value="2" selected>2 · السعر</option><option value="3">3 · المخزون</option></select></label>'''
+        js = '''const A=$("fnA"),B=$("fnB");function run(){const i=R.findIndex(r=>r[0]===A.value),c=+B.value;
+F.textContent=`=VLOOKUP(B11,A2:C9,${c},FALSE)`;O.textContent=i<0?"#N/A":R[i][c-1];mark(x=>x===i,c)}A.onchange=B.onchange=run;run();'''
+    else:
+        cats = []
+        for r in f["table"]["rows"]:
+            if r[1] not in cats: cats.append(r[1])
+        opts = "".join(f'<option{" selected" if c=="أكل" else ""}>{e(c)}</option>' for c in cats)
+        ctrl = f'<label>الفئة (F2) <select id="fnA">{opts}</select></label>'
+        js = '''const A=$("fnA");function run(){let s=0;R.forEach(r=>{if(r[1]===A.value)s+=+r[2]});
+F.textContent="=SUMIFS(C2:C9,B2:B9,F2)";O.textContent=s;mark(i=>R[i][1]===A.value,3)}A.onchange=run;run();'''
+    return f'''<div class="fn-try" id="fnTry">
+<div class="fn-ctrl">{ctrl}</div>
+<div class="fn-out"><code dir="ltr" id="fnF"></code><span>النتيجة:</span><b id="fnO"></b></div>
+</div>
+<script>(()=>{{const $=id=>document.getElementById(id),R={rows},F=$("fnF"),O=$("fnO"),T=document.querySelectorAll(".fn-ex .xl tr[data-i]");
+function mark(ok,col){{T.forEach((tr,i)=>{{const on=ok(i);tr.classList.toggle("on",on);[...tr.children].forEach((td,j)=>td.classList.toggle("hit",on&&j===col))}})}}
+{js}}})();</script>'''
+
+def _fn_video(f):
+    if not f.get("video"):
+        return "", None
+    at = datetime.datetime.fromisoformat(f["video_at"])
+    if datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) < at:
+        return "", None
+    vid = f["video"]
+    html = f'''<figure class="fn-video"><iframe src="https://www.youtube-nocookie.com/embed/{vid}" title="شرح {e(f["name"])} في 30 ثانية" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></figure>'''
+    vo = {"@type": "VideoObject", "name": f"دالة {f['name']} في 30 ثانية", "description": f["one"],
+          "thumbnailUrl": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg", "uploadDate": f["video_at"] + "Z",
+          "embedUrl": f"https://www.youtube.com/embed/{vid}", "contentUrl": f"https://www.youtube.com/shorts/{vid}"}
+    return html, vo
+
+def fn_doc(i, f):
+    url = SITE_URL + f"excel-{f['slug']}.html"
+    p = _PBYID.get(f["product"])
+    img = SITE_URL + f"assets/img/{p['id']}-800.webp" if p else og_img
+    video_html, vo = _fn_video(f)
+    art = {"@type": "TechArticle", "headline": f["title"], "description": f["desc"], "datePublished": f["date"], "dateModified": _today_fn,
+           "inLanguage": "ar", "image": img, "mainEntityOfPage": url, "about": f"Excel {f['name']} function",
+           "author": {"@type": "Organization", "name": "SkillPostApp", "url": SITE_URL},
+           "publisher": {"@type": "Organization", "name": "SkillPostApp", "url": SITE_URL}}
+    if vo: art["video"] = vo
+    crumbs = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "SkillPostApp", "item": SITE_URL},
+        {"@type": "ListItem", "position": 2, "name": t("nav.functions"), "item": SITE_URL + "excel-functions.html"},
+        {"@type": "ListItem", "position": 3, "name": f["name"], "item": url}]}
+    ld = {"@context": "https://schema.org", "@graph": [art, crumbs]}
+    parts = "".join(f'<li class="fa{j}"><code dir="ltr">{e(a)}</code><div><b>{e(q)}</b><p>{e(d)}</p></div></li>' for j, (a, q, d) in enumerate(f["parts"]))
+    steps = "".join(f"<li>{s}</li>" for s in f["steps"])
+    mistakes = "".join(f'<details class="fn-err"><summary>{e(a)}</summary><p>{b}</p></details>' for a, b in f["mistakes"])
+    related = "".join(f'<li><code dir="ltr">{e(a)}</code> {e(b)}</li>' for a, b in f["related"])
+    prv = FUNCTIONS[i - 1] if i > 0 else None
+    nxt = FUNCTIONS[i + 1] if i + 1 < len(FUNCTIONS) else None
+    pager = '<nav class="fn-pager">' + (f'<a href="excel-{prv["slug"]}.html">→ {e(prv["name"])}</a>' if prv else '<span></span>') + \
+            '<a href="excel-functions.html">كل الدوال</a>' + (f'<a href="excel-{nxt["slug"]}.html">{e(nxt["name"])} ←</a>' if nxt else '<span></span>') + '</nav>'
+    mid = ""
+    if p:
+        _pn = e(t("p." + p["id"] + ".name"))
+        mid = f'<p class="fn-mid">تبي هذا شغّال جاهز بدون ما تكتب صيغ؟ <a href="{page_of(p["id"])}">شوف {_pn}</a></p>'
+    cta = product_cta(p, "تبي النسخة الكاملة جاهزة؟") if p else ""
+    return _page_head(f["title"] + " | SkillPostApp", f["desc"], url, "article", img, ld) + f"""
+<body class="page-article page-fn">
+<a class="skip" href="#main" data-i18n="skip">{e(t("skip"))}</a>
+{header("index.html")}
+<main id="main">
+<nav class="wrap narrow pp-crumbs" aria-label="breadcrumb"><a href="excel-functions.html">{tx("nav.functions")}</a> / <span dir="ltr">{e(f["name"])}</span></nav>
+<article class="sec"><div class="wrap narrow art">
+  <div class="fn-ep">دالة في 30 ثانية · الحلقة {f["episode"]}</div>
+  <h1>{e(f["title"])}</h1>
+  <p class="fn-one"><b dir="ltr">{e(f["name"])}</b> {e(f["one"])}</p>
+  {video_html}
+  <h2>الصيغة العامة</h2>
+  <pre class="fn-syn" dir="ltr">{_fn_syntax(f)}</pre>
+  <ol class="fn-parts">{parts}</ol>
+  <h2>مثال عملي</h2>
+  <div class="fn-ex">{_fn_table(f)}</div>
+  <ol class="fn-steps">{steps}</ol>
+  <h2>جرّبها هنا</h2>
+  <p>غيّر الاختيار وشوف الصيغة والنتيجة، والصف المطابق يتلوّن في الجدول فوق.</p>
+  {_fn_try(f)}
+  {mid}
+  <h2>أخطاء شائعة وكيف تتجنبها</h2>
+  {mistakes}
+  <h2>دوال مرتبطة وبدائل</h2>
+  <ul class="fn-rel">{related}</ul>
+  <h2>ملف Excel مجاني للتجربة</h2>
+  <p>نفس المثال جاهز بالصيغ، مع قائمة منسدلة تغيّر منها وتشوف النتيجة.</p>
+  <p><a class="btn btn-dl" href="{e(f["file"])}" download>{icon("download")}تحميل الملف المجاني (.xlsx)</a></p>
+  {cta}
+  {pager}
+</div></article>
+</main>
+""" + _page_tail()
+
+def functions_index():
+    url = SITE_URL + "excel-functions.html"
+    cards = "".join(f'<li class="art-card"><a href="excel-{f["slug"]}.html"><h2><span dir="ltr">{e(f["name"])}</span>: {e(f["one"])}</h2><p>الحلقة {f["episode"]} · صيغة، مثال، أخطاء شائعة، وملف مجاني</p><span class="art-go">{tx("art.read")} ←</span></a></li>' for f in FUNCTIONS)
+    desc = "شرح دوال Excel بالعربي ببساطة: كل دالة بصيغتها وشرح كل جزء، مثال عملي، أخطاء شائعة، وملف Excel مجاني للتجربة."
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "شرح دوال Excel بالعربي", "description": desc, "url": url, "inLanguage": "ar"}
+    return _page_head("شرح دوال Excel بالعربي مع أمثلة وملفات مجانية | SkillPostApp", desc, url, "website", None, ld) + f"""
+<body class="page-article">
+<a class="skip" href="#main" data-i18n="skip">{e(t("skip"))}</a>
+{header("index.html")}
+<main id="main">
+<section class="req-hero"><div class="wrap narrow"><h1>شرح دوال Excel بالعربي</h1><p class="lead">{e(desc)}</p></div></section>
+<section class="sec"><div class="wrap narrow"><ul class="art-cards">{cards}</ul></div></section>
+</main>
+""" + _page_tail()
+
+import datetime
+_today_fn = datetime.date.today().isoformat()
+for _i, _f in enumerate(FUNCTIONS):
+    if _f["product"] not in _PBYID:
+        raise SystemExit(f"function {_f['slug']}: product {_f['product']} is not on the site")
+    if not os.path.exists(os.path.join(OUT, _f["file"])):
+        raise SystemExit(f"function {_f['slug']}: free file {_f['file']} is missing")
+    open(f"{OUT}/excel-{_f['slug']}.html", "w", encoding="utf-8").write(fn_doc(_i, _f))
+open(f"{OUT}/excel-functions.html", "w", encoding="utf-8").write(functions_index())
+print(f"written {len(FUNCTIONS)} function guides and excel-functions.html")
+
 # ShipOps and data-cleaning: Product/Service JSON-LD from the visible prices on those pages
 WA_URL = f"https://wa.me/{WA_NUMBER}"
 for _slug, _builder, *extra in (
@@ -1034,6 +1202,7 @@ _sitemap_pages = [
     ("terms.html", _today, "yearly", "0.4"),
 ]
 _sitemap_pages += [(page_of(_p["id"]), _today, "monthly", "0.9") for _p in PRODUCTS]
+_sitemap_pages += [("excel-functions.html", _today, "weekly", "0.8")] + [("excel-" + _f["slug"] + ".html", _today, "monthly", "0.8") for _f in FUNCTIONS]
 _sitemap_pages += [("articles.html", _today, "weekly", "0.8")] + [("article-" + _a["slug"] + ".html", _a["date"], "monthly", "0.8") for _a in ARTICLES]
 open(f"{OUT}/sitemap.xml", "w", encoding="utf-8").write(b2ai.sitemap_xml(SITE_URL, _today, _sitemap_pages))
 _ship_html = open(os.path.join(OUT, "shipops-sales.html"), encoding="utf-8").read()

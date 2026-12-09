@@ -443,3 +443,41 @@ html.pv-lock{overflow:hidden}
 .art-card p{margin:0 0 10px;font-size:15.5px;line-height:1.8}
 .art-go{font-weight:700;color:var(--g7)}
 @media (max-width:640px){.art-cta{grid-template-columns:1fr}}
+
+/* ---------- Excel function guides ---------- */
+.page-fn .fn-ep{display:inline-block;font-size:14px;font-weight:700;color:var(--g7);background:rgba(14,90,53,.08);border-radius:999px;padding:4px 14px}
+.page-fn .fn-one{font-size:19px;line-height:1.9;background:rgba(14,90,53,.05);border-inline-start:5px solid var(--g7);border-radius:10px;padding:14px 18px;margin:0 0 22px}
+.page-fn .fn-one b{color:var(--g9);font-family:ui-monospace,Consolas,monospace;margin-inline-end:6px}
+.fn-video{margin:0 auto 26px;max-width:340px;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#111}
+.fn-video iframe{width:100%;height:100%;border:0;display:block}
+.page-fn .fn-syn{font-size:16px;white-space:pre-wrap;word-break:break-word;line-height:1.8}
+.fn-syn .fa0{color:#7fb8ff}.fn-syn .fa1{color:#ff8a80}.fn-syn .fa2{color:#ffd166}.fn-syn .fa3{color:#c3a6ff}
+.fn-parts{list-style:none;padding:0!important;margin:16px 0;display:grid;gap:10px}
+.fn-parts li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:12px 14px;background:#fff}
+.fn-parts code{font-size:14px;font-weight:700;border-radius:8px;padding:4px 8px;white-space:nowrap}
+.fn-parts p{margin:2px 0 0;font-size:16px}
+.fn-parts .fa0 code{background:#e3eeff;color:#1d4fa8}.fn-parts .fa1 code{background:#ffe3e0;color:#b3261e}
+.fn-parts .fa2 code{background:#fff3cf;color:#8a5a00}.fn-parts .fa3 code{background:#efe6ff;color:#5b2fa8}
+.xl-wrap{overflow-x:auto;border-radius:12px;border:1px solid #d4d4d4;background:#fff}
+.xl{border-collapse:collapse;width:100%;min-width:360px;font-size:15px}
+.xl th,.xl td{border:1px solid #e1e1e1;padding:7px 10px;text-align:center}
+.xl th{background:#efefef;color:#666;font-weight:600;font-size:13px}
+.xl td.rn{background:#efefef;color:#666;width:34px;font-size:13px}
+.xl tr.hd td:not(.rn){background:#107c41;color:#fff;font-weight:700}
+.xl tr.on td:not(.rn){background:#e3f4ea}
+.xl td.hit{font-weight:800;color:#0e5a35;outline:2px solid #107c41;outline-offset:-2px}
+.fn-steps li{margin:4px 0}
+.fn-try{border:2px solid var(--g7);border-radius:14px;padding:16px;background:rgba(14,90,53,.04)}
+.fn-ctrl{display:flex;flex-wrap:wrap;gap:14px}
+.fn-ctrl label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
+.fn-ctrl select{font:inherit;font-weight:600;padding:8px 12px;border-radius:10px;border:1px solid #bbb;background:#fff;min-width:150px}
+.fn-out{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.fn-out code{background:#fff;border:1px solid #d4d4d4;border-radius:8px;padding:6px 10px;font-size:15px}
+.fn-out b{font-size:26px;color:#0e5a35;font-family:ui-monospace,Consolas,monospace}
+.fn-mid{margin:22px 0;padding:12px 16px;border-radius:12px;background:#fff7d6;font-weight:600}
+.fn-err{border:1px solid rgba(0,0,0,.1);border-radius:12px;margin:8px 0;background:#fff}
+.fn-err summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:17px;color:var(--g9)}
+.fn-err p{margin:0;padding:0 16px 14px}
+.fn-rel li{margin:6px 0}
+.fn-rel code,.fn-steps code,.fn-err code{background:rgba(14,90,53,.08);border-radius:6px;padding:1px 6px;font-size:.92em;direction:ltr;unicode-bidi:isolate}
+.fn-pager{display:flex;justify-content:space-between;gap:10px;margin:34px 0 10px;padding-top:18px;border-top:1px solid rgba(0,0,0,.1);font-weight:700}
