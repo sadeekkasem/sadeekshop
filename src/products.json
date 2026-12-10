@@ -289,7 +289,7 @@
    "payhip": "https://payhip.com/b/MFW5V",
    "etsy": "https://www.etsy.com/listing/4598073676",
    "gumroad": "https://sadeek7.gumroad.com/l/zqkcg",
-   "sikka": "",
+   "sikka": "https://sikka.me/sadeekshop/product/%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D8%B1%D9%83%D8%AA-%D9%88%D8%B6%D8%B1%D9%8A%D8%A8%D8%A9-%D8%A7%D9%84%D9%82%D9%8A%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%B6%D8%A7%D9%81%D8%A9-%D8%A7%D9%84%D9%81%D9%86%D9%84%D9%86%D8%AF%D9%8A%D8%A9-alv-mwxjm6y9",
    "wide": true,
    "demo": [
     {
@@ -486,22 +486,22 @@
   {
    "slug": "pulse-crm",
    "hidden": false,
-   "name_ar": "نظام إدارة العملاء Pulse CRM",
+   "name_ar": "نظام إدارة العملاء Pulse CRM – قالب Excel عربي",
    "name_en": "Pulse CRM – Customers, Sales & Support",
    "name_fi": "Pulse CRM – asiakkuuksien hallinta",
-   "desc_ar": "العملاء ومسار المبيعات (القيمة المرجّحة ونسبة الفوز) والحملات التسويقية مع العائد على الاستثمار، وتذاكر الدعم مع مدة الاستجابة (SLA) ورضا العملاء، ولوحة وتقارير مع 7 رسوم بيانية. Excel 2016 أو أحدث، باليورو، الملف بالإنجليزية.",
-   "desc_en": "Customers, sales pipeline with weighted value and win rate, marketing campaigns with ROI, support tickets with SLA and CSAT, plus a dashboard and reports with 7 charts. Excel 2016+, EUR, English file.",
-   "desc_fi": "Asiakkaat, myyntiputki painotetulla arvolla ja voittoprosentilla, markkinointikampanjat ja niiden ROI, tukipyynnöt SLA- ja CSAT-seurannalla sekä kojelauta ja raportit 7 kaaviolla. Excel 2016+, euroina, englanninkielinen tiedosto.",
+   "desc_ar": "قالب Excel عربي لإدارة العملاء: سجل العملاء، مسار المبيعات بالقيمة المرجّحة ونسبة الفوز، الحملات التسويقية والعائد ROI، تذاكر الدعم مع SLA ورضا العملاء، ولوحة وتقارير بـ7 رسوم بيانية. ملف فارغ + تجريبي.",
+   "desc_en": "Arabic Excel template for customer management: customer register, sales pipeline with weighted value and win rate, marketing campaigns and ROI, support tickets with SLA and CSAT, plus a dashboard and reports with 7 charts. Empty + demo file.",
+   "desc_fi": "Arabiankielinen Excel-pohja asiakkuuksien hallintaan: asiakasrekisteri, myyntiputki painotetulla arvolla ja voittoprosentilla, markkinointikampanjat ja ROI, tukipyynnöt SLA- ja CSAT-seurannalla sekä kojelauta ja raportit 7 kaaviolla. Tyhjä + demo-tiedosto.",
    "price": 5,
    "languages": [
-    "en"
+    "ar"
    ],
    "category": "stock",
    "badges": [],
    "payhip": "https://payhip.com/b/y6NFv",
    "etsy": "https://www.etsy.com/listing/4601579525",
    "gumroad": "",
-   "sikka": "",
+   "sikka": "https://sikka.me/sadeekshop/product/%D9%86%D8%B8%D8%A7%D9%85-%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84%D8%A7%D8%A1-pulse-crm-%D9%82%D8%A7%D9%84%D8%A8-excel-%D8%B9%D8%B1%D8%A8%D9%8A-%D8%B9%D9%85%D9%84%D8%A7%D8%A1%D8%8C-%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%D8%8C-%D8%AA%D8%B3%D9%88%D9%8A%D9%82%D8%8C-%D8%AF%D8%B9%D9%85-mxhih53x",
    "wide": false,
    "demo": [
     {
@@ -528,16 +528,8 @@
      "ar": "تذاكر الدعم مع الأولوية وحالة SLA ورضا العملاء (CSAT).",
      "en": "Support tickets with priority, SLA status and customer satisfaction (CSAT).",
      "fi": "Tukipyynnöt: prioriteetti, SLA-tila ja asiakastyytyväisyys (CSAT)."
-    },
-    {
-     "ar": "التقارير: أرقام المبيعات ومسار الصفقات والدعم شهريًا في مكان واحد.",
-     "en": "Reports: sales, pipeline and support figures by month in one place.",
-     "fi": "Raportit: myynnin, putken ja tuen luvut kuukausittain yhdessä paikassa."
     }
-   ],
-   "demo_files": {
-    "en": "https://drive.google.com/file/d/1abIvkL8K102d7CjmAvV1nNZEMVl88Vkn/view"
-   }
+   ]
   },
   {
    "slug": "inventory-pro",
@@ -1312,7 +1304,7 @@
    "payhip": "https://payhip.com/b/3yb4Y",
    "etsy": "",
    "gumroad": "",
-   "sikka": "",
+   "sikka": "https://sikka.me/sadeekshop/product/%D9%86%D8%B8%D8%A7%D9%85-%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1%D8%A7%D8%AA-%D9%82%D8%A7%D9%84%D8%A8-excel-%D8%B9%D8%B1%D8%A8%D9%8A-%D8%B9%D9%82%D9%88%D8%AF%D8%8C-%D8%AA%D8%AD%D8%B5%D9%8A%D9%84%D8%A7%D8%AA%D8%8C-%D8%B4%D9%8A%D9%83%D8%A7%D8%AA%D8%8C-%D9%85%D8%AA%D8%A3%D8%AE%D8%B1%D8%A7%D8%AA-mvlbtl0b",
    "wide": false,
    "demo": [
     {
