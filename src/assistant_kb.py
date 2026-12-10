@@ -122,7 +122,7 @@ def build(out, PRODUCTS, T, FREE, EMAIL, PAYHIP_STORE, ETSY_SHOP, SIKKA_SHOP):
     cats = {k[7:]: v for k, v in T.items() if k.startswith("filter.") and k != "filter.all"}
     kb = {
         "contact": {"whatsapp": WHATSAPP, "email": EMAIL},
-        "stores": {"payhip": PAYHIP_STORE, "etsy": ETSY_SHOP, "sikka": SIKKA_SHOP},
+        "stores": {k: v for k, v in {"payhip": PAYHIP_STORE, "etsy": ETSY_SHOP, "sikka": SIKKA_SHOP}.items() if v},
         "products": prods,
         "cats": cats,
         "faq": faq,

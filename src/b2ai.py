@@ -108,7 +108,7 @@ def store_node(site_url, description, email, wa_number, payhip, etsy, sikka):
             "availableLanguage": ["Arabic", "English", "Finnish"],
         },
         "address": {"@type": "PostalAddress", "addressCountry": "FI"},
-        "sameAs": [etsy, payhip, sikka, YOUTUBE],
+        "sameAs": [u for u in (etsy, payhip, sikka, YOUTUBE) if u],
     }
 
 
@@ -278,7 +278,7 @@ def llms_text(PRODUCTS, T, site_url, email, wa_number, payhip, etsy, sikka, buy_
         f"- Email: {email}",
         f"- WhatsApp: {wa}",
         "- We reply in Arabic; messages in English are welcome.",
-        f"- Stores: Payhip {payhip} · Etsy {etsy} · SIKKA {sikka}",
+        "- Stores: " + " · ".join(f"{n} {u}" for n, u in (("Payhip", payhip), ("Etsy", etsy), ("SIKKA", sikka)) if u),
         "",
         "## Sitemap",
         f"{site_url}sitemap.xml",
