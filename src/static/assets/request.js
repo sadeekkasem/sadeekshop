@@ -33,14 +33,14 @@
       L("req.f.desc", l) + ":",
       val("desc")
     ];
-    var subject = "Custom template request - " + typeEn;
+    var subject = f.dataset.subject || ("Custom template request - " + typeEn);
     var body = lines.join("\r\n").replace(/\r?\n/g, "\r\n");
     return "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   }
   window.buildRequestMailto = buildMailto;
   try {
     var qt = new URLSearchParams(location.search).get("type"), sel = f.elements.type;
-    if (qt && sel) { for (var i = 0; i < sel.options.length; i++) { if (sel.options[i].value === qt) { sel.value = qt; break; } } }
+    if (qt && sel && sel.options) { for (var i = 0; i < sel.options.length; i++) { if (sel.options[i].value === qt) { sel.value = qt; break; } } }
   } catch (x) {}
   f.addEventListener("input", function(ev){
     var el = ev.target, msg = document.getElementById(el.id + "-err");
@@ -50,7 +50,8 @@
     ev.preventDefault();
     document.getElementById("reqOk").hidden = true;
     if (!check()) return;
-    var wa = (window.SITE && window.SITE.wa) || "";
+    // data-channel="email" on the form: the order goes by email only (the owner's choice), never WhatsApp.
+    var wa = f.dataset.channel === "email" ? "" : ((window.SITE && window.SITE.wa) || "");
     if (wa) {
       var l = root.lang, typeL = L("req.t." + val("type"), l);
       var text = [L("req.msg.hi", l), "",

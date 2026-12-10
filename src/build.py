@@ -4,6 +4,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 # usage: python src/build.py <output folder>   (default: _site next to src)
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_site"))
 from content import *
+import services_content as SC
+T.update(SC.S)
+REQ_TYPES.insert(REQ_TYPES.index("other"), "landing")
 import catalog
 import b2ai
 catalog.prepare_assets(OUT)
@@ -72,6 +75,13 @@ VIDEOS = {
     "miaad-subscriptions-bills": "miaad-subscriptions-bills",  # «ميعاد – الاشتراكات والفواتير»
 }
 
+def notify_btn(p):
+    """Coming soon: no buy/pay button. A mailto link lets the visitor ask to be told when it is out."""
+    from urllib.parse import quote
+    nm = (p.get("name") or {}).get("en") or p["id"]
+    href = f"mailto:{EMAIL}?subject=" + quote(f"Notify me when available: {nm}")
+    return f'<a class="btn btn-demo btn-notify" href="{e(href)}">{icon("mail")}{tx("card.notify")}</a>'
+
 def page_of(pid):
     return f"product-{pid}.html"
 
@@ -98,7 +108,7 @@ def card(p, i):
         action = f'<a class="btn btn-dl" href="{e(dl)}" download>{icon("download")}{tx("card.download")}</a>'
     elif soon or not buy_url:
         media = f'<div class="card-media">\n    {media_img}\n    {tags_html}\n  </div>'
-        action = f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' if soon else ''
+        action = (f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' + notify_btn(p)) if soon else ''
     else:
         media = f'<a class="card-media" href="{e(buy_url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">\n    {media_img}\n    {tags_html}\n  </a>'
         action = f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>'
@@ -140,7 +150,7 @@ def header(pre, cur=""):
     <a class="brand" href="{pre or "#main"}" aria-label="SkillPostApp"><img src="assets/icon-72.png" width="36" height="36" alt=""><span>SkillPost<b>App</b></span></a>
     <nav class="nav" aria-label="main">
       <a href="{pre}#products" data-i18n="nav.products">{e(t("nav.products"))}</a>
-      <a href="{pre}#web" data-i18n="nav.web">{e(t("nav.web"))}</a>
+      <a href="landing-page.html" data-i18n="nav.web">{e(t("nav.web"))}</a>
       <a href="{pre}#demo" data-i18n="nav.demo">{e(t("nav.demo"))}</a>
       <a href="{pre}#free" data-i18n="nav.free">{e(t("nav.free"))}</a>
       <details class="more">
@@ -154,6 +164,9 @@ def header(pre, cur=""):
           <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
           <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
           <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
+          <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
+          <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
+          <a href="shop-inventory.html" data-i18n="nav.stock">{e(t("nav.stock"))}</a>
         </div>
       </details>
       <a class="nav-cta" href="custom-template.html"{cur} data-i18n="nav.custom">{e(t("nav.custom"))}</a>
@@ -162,7 +175,7 @@ def header(pre, cur=""):
       <summary aria-label="menu"><span></span><span></span><span></span></summary>
       <div class="burger-menu" onclick="this.parentNode.removeAttribute('open')">
       <a href="{pre}#products" data-i18n="nav.products">{e(t("nav.products"))}</a>
-      <a href="{pre}#web" data-i18n="nav.web">{e(t("nav.web"))}</a>
+      <a href="landing-page.html" data-i18n="nav.web">{e(t("nav.web"))}</a>
       <a href="{pre}#demo" data-i18n="nav.demo">{e(t("nav.demo"))}</a>
       <a href="{pre}#free" data-i18n="nav.free">{e(t("nav.free"))}</a>
       <a href="{pre}#why" data-i18n="nav.why">{e(t("nav.why"))}</a>
@@ -173,6 +186,9 @@ def header(pre, cur=""):
       <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
       <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
       <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
+      <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
+      <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
+      <a href="shop-inventory.html" data-i18n="nav.stock">{e(t("nav.stock"))}</a>
       <a href="custom-template.html" data-i18n="nav.custom">{e(t("nav.custom"))}</a>
       </div>
     </details>
@@ -218,8 +234,9 @@ for p in PRODUCTS:
         src = f"assets/demo/{p['id']}-{n}.webp"
         assert os.path.exists(f"{OUT}/{src}"), src
         sl.append({"src": src, "cap": {"ar": ar, "en": en, "fi": fi}})
-    d = {"id": p["id"], "name": p["name"], "payhip": p["payhip"], "etsy": p.get("etsy", ""), "gumroad": p.get("gumroad", ""), "sikka": p.get("sikka", ""), "demo_files": p.get("demo_files") or {}, "slides": sl}
-    if p.get("gumroad"): d["gumroad"] = p["gumroad"]
+    _soon = p.get("status") == "soon"  # coming soon: the tour shows no store/buy links
+    d = {"id": p["id"], "name": p["name"], "payhip": "" if _soon else p["payhip"], "etsy": "" if _soon else p.get("etsy", ""), "gumroad": "" if _soon else p.get("gumroad", ""), "sikka": "" if _soon else p.get("sikka", ""), "demo_files": p.get("demo_files") or {}, "slides": sl}
+    if p.get("gumroad") and not _soon: d["gumroad"] = p["gumroad"]
     DEMO_DATA.append(d)
 DEMO_SEC = f'''
 <section class="sec sec-tint" id="demo">
@@ -319,6 +336,7 @@ doc = f'''<!doctype html>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/demo.css">
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/services.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script data-goatcounter="https://sadeekshop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -358,6 +376,30 @@ doc = f'''<!doctype html>
       <span class="float f1">ALV 25,5 %</span>
       <span class="float f2"><span class="cellchip"></span>Excel</span>
     </div>
+  </div>
+</section>
+
+<section class="sec paths-sec" id="start" aria-labelledby="pathsTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker" data-i18n="paths.kicker">{e(t("paths.kicker"))}</p>
+      <h2 id="pathsTitle" data-i18n="paths.title">{e(t("paths.title"))}</h2>
+    </div>
+    <div class="paths">
+      <a class="path" href="#products">
+        <span class="path-ic">{icon("cell")}</span>
+        <h3 data-i18n="path.xl.t">{e(t("path.xl.t"))}</h3>
+        <p data-i18n="path.xl.d">{e(t("path.xl.d"))}</p>
+        <span class="btn btn-primary">{tx("path.xl.cta")}{icon("arrow","ic flip")}</span>
+      </a>
+      <a class="path path-lp" href="landing-page.html">
+        <span class="path-ic">{icon("globe")}</span>
+        <h3 data-i18n="path.lp.t">{e(t("path.lp.t"))}</h3>
+        <p data-i18n="path.lp.d">{e(t("path.lp.d"))}</p>
+        <span class="btn btn-yellow">{tx("path.lp.cta")}{icon("arrow","ic flip")}</span>
+      </a>
+    </div>
+    <p class="paths-tools">{tx("paths.tools")} <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a> · <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a> · <a href="shop-inventory.html" data-i18n="nav.stock">{e(t("nav.stock"))}</a></p>
   </div>
 </section>
 
@@ -404,7 +446,7 @@ doc = f'''<!doctype html>
         <li>{icon("shield")}<div><h3 data-i18n="web.i4t">{e(t("web.i4t"))}</h3><p data-i18n="web.i4d">{e(t("web.i4d"))}</p></div></li>
       </ul>
     </div>
-    <p class="web-cta"><a class="btn btn-yellow btn-lg" href="custom-template.html?type=web">{tx("web.cta")}</a></p>
+    <p class="web-cta"><a class="btn btn-yellow btn-lg" href="landing-page.html">{tx("web.cta")}</a></p>
   </div>
 </section>
 <section class="sec" id="free">
@@ -572,7 +614,7 @@ req_doc = f'''<!doctype html>
 
 <section class="sec sec-tint" id="request">
   <div class="wrap narrow">
-    <form class="req-form" id="reqForm" novalidate data-email="{EMAIL}">
+    <form class="req-form" id="reqForm" novalidate data-email="{EMAIL}" data-channel="email">
       <h2 data-i18n="req.form.title">{e(t("req.form.title"))}</h2>
       <p class="f-note" data-i18n="req.form.note">{e(t("req.form.note"))}</p>
       <div class="f-row2">
@@ -811,7 +853,7 @@ def product_doc(p):
     if dl:
         action = f'<a class="btn btn-dl" href="{e(dl)}" download>{icon("download")}{tx("card.download")}</a>'
     elif soon or not buy_url:
-        action = f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' if soon else ''
+        action = (f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' + notify_btn(p)) if soon else ''
     else:
         action = f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>'
     others = []
@@ -861,6 +903,7 @@ def product_doc(p):
 <link rel="preload" href="assets/fonts/cairo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/services.css">
 <script type="application/ld+json">{ld}</script>
 <script data-goatcounter="https://sadeekshop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -1176,6 +1219,236 @@ for _i, _f in enumerate(FUNCTIONS):
 open(f"{OUT}/excel-functions.html", "w", encoding="utf-8").write(functions_index())
 print(f"written {len(FUNCTIONS)} function guides and excel-functions.html")
 
+# ---------- landing-page service + free-tool pages (ALV, dish cost, shop inventory) ----------
+def _head_i18n(title_key, desc_key, url, ld=None, og_type="website", img=None):
+    ld_tag = ('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + '</script>') if ld else ''
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="{title_key}">{e(t(title_key))}</title>
+<meta name="description" content="{e(t(desc_key))}" data-i18n-content="{desc_key}">
+<meta name="theme-color" content="#0e5a35">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="SkillPostApp">
+<meta property="og:title" content="{e(t(title_key))}" data-i18n-content="{title_key}">
+<meta property="og:description" content="{e(t(desc_key))}" data-i18n-content="{desc_key}">
+<meta property="og:image" content="{img or og_img}">
+<meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="fi_FI">
+<meta property="og:url" content="{url}">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/fonts/cairo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/services.css">
+{ld_tag}
+<script data-goatcounter="https://sadeekshop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>"""
+
+def _tail_i18n(scripts=""):
+    i18n = json.dumps(T, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f"""{FOOT}
+<script>window.I18N={i18n};</script>
+<script src="assets/app.js" defer></script>
+{scripts}<script src="assets/track.js" defer></script>
+</body>
+</html>
+"""
+
+def _need_cta(p):
+    """Product card for a free-tool page: same commerce rules as the shop (free = download, soon = no buy)."""
+    pid = p["id"]
+    soon, dl, buy_url, buy_via = b2ai.commerce(p, buy_link)
+    pr = price(p["price"])
+    if dl:
+        act = f'<a class="btn btn-dl" href="{e(dl)}" download>{icon("download")}{tx("card.download")}</a>'
+    elif soon or not buy_url:
+        act = (f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' + notify_btn(p)) if soon else ''
+    else:
+        act = f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>'
+    name_k, ben_k = f"p.{pid}.name", f"p.{pid}.ben"
+    return f"""<aside class="art-cta">
+  <a class="art-cta-img" href="{page_of(pid)}"><img src="assets/img/{pid}-480.webp" width="480" height="360" loading="lazy" decoding="async" alt="{e(t(name_k))}" data-alt-key="{name_k}"></a>
+  <div>
+    <h3><a href="{page_of(pid)}" data-i18n="{name_k}">{e(t(name_k))}</a></h3>
+    <p data-i18n="{ben_k}">{e(t(ben_k))}</p>
+    <div class="actions pp-actions"><span class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></span><a class="btn btn-demo" href="{page_of(pid)}">{tx("card.details")}</a>{act}</div>
+  </div>
+</aside>"""
+
+T.setdefault("card.details", {"ar": "التفاصيل", "en": "Details", "fi": "Lisätiedot"})
+
+def _field(name, key, value, attrs=""):
+    return f'<div class="f"><label for="t-{name}" data-i18n="{key}">{e(t(key))}</label><input id="t-{name}" name="{name}" inputmode="decimal" value="{e(value)}" autocomplete="off" dir="ltr"{attrs}></div>'
+
+def _out(key, out):
+    return f'<div class="t-out"><span data-i18n="{key}">{e(t(key))}</span><b data-out="{out}" dir="ltr">–</b></div>'
+
+def _tool(kind):
+    if kind == "vat":
+        rates = "".join(f'<option value="{v}"{" selected" if v == "25.5" else ""}>{lab_}</option>'
+                        for v, lab_ in (("25.5", "25,5 %"), ("13.5", "13,5 %"), ("10", "10 %"), ("0", "0 %")))
+        body = (f'<div class="f-row2">{_field("amount", "tool.amount", "100")}'
+                f'<div class="f"><label for="t-rate" data-i18n="tool.rate">{e(t("tool.rate"))}</label><select id="t-rate" name="rate" dir="ltr">{rates}</select></div></div>'
+                f'<fieldset class="t-mode"><legend data-i18n="tool.mode">{e(t("tool.mode"))}</legend>'
+                f'<label><input type="radio" name="mode" value="net" checked> <span data-i18n="tool.mode.net">{e(t("tool.mode.net"))}</span></label>'
+                f'<label><input type="radio" name="mode" value="gross"> <span data-i18n="tool.mode.gross">{e(t("tool.mode.gross"))}</span></label></fieldset>'
+                f'<div class="t-outs" aria-live="polite">{_out("tool.net", "net")}{_out("tool.vat", "vat")}{_out("tool.gross", "gross")}</div>')
+    elif kind == "dish":
+        def _cell(n, key, extra=""):
+            return f'<label class="t-c t-{n}"><span class="t-lbl" data-lbl="{key}">{e(t(key))}</span><input name="{n}"{extra}></label>'
+        row = (f'<div class="t-row" data-row>{_cell("ing", "tool.ing", " maxlength=\"60\"")}'
+               f'{_cell("qty", "tool.qty", " inputmode=\"decimal\" dir=\"ltr\"")}'
+               f'{_cell("price", "tool.unitp", " inputmode=\"decimal\" dir=\"ltr\"")}'
+               f'{_cell("yield", "tool.yield", " inputmode=\"decimal\" dir=\"ltr\"")}'
+               f'<b class="t-line" data-out="line" dir="ltr">–</b><button type="button" class="t-del" data-del>{icon("x","ic sm")}</button></div>')
+        body = (f'<div class="t-table"><div class="t-row t-hd"><span data-i18n="tool.ing">{e(t("tool.ing"))}</span><span data-i18n="tool.qty">{e(t("tool.qty"))}</span>'
+                f'<span data-i18n="tool.unitp">{e(t("tool.unitp"))}</span><span data-i18n="tool.yield">{e(t("tool.yield"))}</span><span>€</span><span></span></div>'
+                f'<div data-rows></div><template>{row}</template></div>'
+                f'<p><button type="button" class="btn btn-demo" data-add data-i18n="tool.add">{e(t("tool.add"))}</button></p>'
+                f'<div class="f-row2">{_field("target", "tool.target", "30")}<div></div></div>'
+                f'<div class="t-outs" aria-live="polite">{_out("tool.cost", "cost")}{_out("tool.pnet", "pnet")}{_out("tool.pgross", "pgross")}</div>')
+    else:
+        body = (f'<div class="f-row2">{_field("onhand", "tool.onhand", "40")}{_field("daily", "tool.daily", "6")}</div>'
+                f'<div class="f-row2">{_field("lead", "tool.lead", "4")}{_field("safety", "tool.safety", "2")}</div>'
+                f'<div class="t-outs" aria-live="polite">{_out("tool.days", "days")}{_out("tool.ss", "ss")}{_out("tool.rop", "rop")}</div>'
+                f'<p class="t-status" data-out="status" role="status"></p>')
+    return f'''<div class="req-form tool" data-tool="{kind}">
+      <h2 data-i18n="need.tool">{e(t("need.tool"))}</h2>
+      {body}
+      <p class="f-note" data-i18n="need.tool.note">{e(t("need.tool.note"))}</p>
+    </div>'''
+
+def need_doc(slug, k, pids, req_type, kind):
+    url = SITE_URL + slug
+    prods = [_PBYID[i] for i in pids if i in _PBYID]
+    if not prods:
+        raise SystemExit(f"{slug}: none of {pids} is on the site")
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "@id": url + "#page", "url": url, "name": t(f"{k}.meta.title"), "description": t(f"{k}.meta.desc"), "inLanguage": ["ar", "en", "fi"]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "SkillPostApp", "item": SITE_URL},
+            {"@type": "ListItem", "position": 2, "name": t(f"{k}.title"), "item": url}]}]}
+    hows = "".join(f'<li data-i18n="{k}.h{n}">{e(t(f"{k}.h{n}"))}</li>' for n in (1, 2, 3))
+    extra = ""
+    if k == "vat":
+        rates = "".join(f'<li data-i18n="vat.r{n}">{e(t(f"vat.r{n}"))}</li>' for n in (1, 2, 3))
+        extra = (f'<h2 data-i18n="vat.rates.title">{e(t("vat.rates.title"))}</h2><ul class="need-list">{rates}</ul>'
+                 f'<p class="need-note" data-i18n="vat.note">{e(t("vat.note"))}</p>'
+                 f'<p class="need-src"><a href="{SC.VAT_SOURCE_URL}" target="_blank" rel="noopener" data-i18n="vat.source">{e(t("vat.source"))}</a></p>')
+    ctas = "".join(_need_cta(p) for p in prods)
+    return _head_i18n(f"{k}.meta.title", f"{k}.meta.desc", url, ld) + f"""
+<body class="page-need">
+<a class="skip" href="#main" data-i18n="skip">{e(t("skip"))}</a>
+{header("index.html")}
+<main id="main">
+<section class="req-hero">
+  <div class="wrap narrow">
+    <p class="eyebrow" data-i18n="{k}.kicker">{e(t(f"{k}.kicker"))}</p>
+    <h1 data-i18n="{k}.title">{e(t(f"{k}.title"))}</h1>
+    <p class="lead" data-i18n="{k}.lead">{e(t(f"{k}.lead"))}</p>
+  </div>
+</section>
+<section class="sec sec-tint">
+  <div class="wrap narrow">
+    {_tool(kind)}
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap narrow art">
+    <h2 data-i18n="need.how">{e(t("need.how"))}</h2>
+    <ul class="need-list">{hows}</ul>
+    {extra}
+    <h2 data-i18n="need.products">{e(t("need.products"))}</h2>
+    {ctas}
+    <p class="pp-custom">{tx("need.custom.q")} <a href="custom-template.html?type={req_type}">{tx("need.custom.a")}</a></p>
+  </div>
+</section>
+</main>
+""" + _tail_i18n('<script src="assets/tools.js" defer></script>\n')
+
+for _slug, _k, _pids, _rt, _kind in SC.NEED_PAGES:
+    open(f"{OUT}/{_slug}", "w", encoding="utf-8").write(need_doc(_slug, _k, _pids, _rt, _kind))
+print(f"written {len(SC.NEED_PAGES)} free-tool pages")
+
+def landing_doc():
+    url = SITE_URL + "landing-page.html"
+    ld = {"@context": "https://schema.org", "@type": "Service", "@id": url + "#service", "url": url,
+          "name": t("lp.title"), "description": t("lp.meta.desc"), "serviceType": "Landing page design",
+          "areaServed": "FI", "availableLanguage": ["ar", "en", "fi"],
+          "provider": {"@type": "Person", "name": "Sadeek Trablsia", "email": EMAIL}}
+    gets = "".join(f'<li>{icon("check","ic sm")}{tx(f"lp.g{n}")}</li>' for n in range(1, 6))
+    steps = "".join(f'''<li class="step"><span class="step-n">{n}</span><span class="step-ic">{icon(ic)}</span><h3 data-i18n="lp.how.{n}t">{e(t(f"lp.how.{n}t"))}</h3><p data-i18n="lp.how.{n}d">{e(t(f"lp.how.{n}d"))}</p></li>'''
+                    for n, ic in zip(range(1, 4), ["mail", "receipt", "check"]))
+    return _head_i18n("lp.meta.title", "lp.meta.desc", url, ld) + f"""
+<body class="page-req page-lp">
+<a class="skip" href="#main" data-i18n="skip">{e(t("skip"))}</a>
+{header("index.html")}
+<main id="main">
+<section class="req-hero">
+  <div class="wrap narrow">
+    <p class="eyebrow" data-i18n="lp.kicker">{e(t("lp.kicker"))}</p>
+    <h1 data-i18n="lp.title">{e(t("lp.title"))}</h1>
+    <p class="lead" data-i18n="lp.lead">{e(t("lp.lead"))}</p>
+    <p><a class="btn btn-yellow btn-lg" href="#request">{icon("mail")}{tx("lp.cta")}</a></p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap narrow">
+    <div class="sec-head"><h2 data-i18n="lp.get.title">{e(t("lp.get.title"))}</h2></div>
+    <ul class="ticks lp-gets">{gets}</ul>
+  </div>
+</section>
+<section class="sec sec-tint" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker" data-i18n="lp.how.kicker">{e(t("lp.how.kicker"))}</p>
+      <h2 data-i18n="lp.how.title">{e(t("lp.how.title"))}</h2>
+    </div>
+    <ol class="steps">{steps}</ol>
+  </div>
+</section>
+<section class="sec" id="sample">
+  <div class="wrap narrow">
+    <div class="lp-sample">
+      <span class="web-tag" data-i18n="web.demo.tag">{e(t("web.demo.tag"))}</span>
+      <h2 data-i18n="web.demo.name">{e(t("web.demo.name"))}</h2>
+      <p data-i18n="lp.sample.text">{e(t("lp.sample.text"))}</p>
+      <a class="btn btn-demo" href="demo-restaurant.html" target="_blank" rel="noopener">{tx("lp.sample.cta")}</a>
+    </div>
+  </div>
+</section>
+<section class="sec sec-tint" id="request">
+  <div class="wrap narrow">
+    <form class="req-form" id="reqForm" novalidate data-email="{EMAIL}" data-channel="email" data-subject="Landing page request">
+      <h2 data-i18n="lp.form.title">{e(t("lp.form.title"))}</h2>
+      <p class="f-note" data-i18n="req.form.note">{e(t("req.form.note"))}</p>
+      <input type="hidden" name="type" value="landing">
+      <div class="f-row2">
+        <div class="f">{lab("f-name","req.f.name",True)}<input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="f-name-err">{err("f-name","req.err.name")}</div>
+        <div class="f">{lab("f-email","req.f.email",True)}<input id="f-email" name="email" type="email" autocomplete="email" required maxlength="160" dir="ltr" aria-describedby="f-email-err">{err("f-email","req.err.email")}</div>
+      </div>
+      <div class="f">{lab("f-desc","req.f.desc",True)}<textarea id="f-desc" name="desc" rows="6" required maxlength="3000" placeholder="{e(t("lp.f.desc.ph"))}" data-i18n-ph="lp.f.desc.ph" aria-describedby="f-desc-err"></textarea>{err("f-desc","req.err.desc")}</div>
+      <div class="f-row2">
+        <div class="f">{lab("f-deadline","req.f.deadline",False)}<input id="f-deadline" name="deadline" type="date"></div>
+        <div class="f">{lab("f-budget","req.f.budget",False)}<input id="f-budget" name="budget" type="text" maxlength="60" placeholder="{e(t("req.f.budget.ph"))}" data-i18n-ph="req.f.budget.ph"></div>
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">{icon("mail")}{tx("req.submit")}</button>
+      <p class="f-ok" id="reqOk" role="status" data-i18n="req.ok" hidden>{e(t("req.ok"))}</p>
+      <p class="f-fallback"><span data-i18n="req.fallback">{e(t("req.fallback"))}</span> <a href="mailto:{EMAIL}?subject=Landing%20page%20request"><bdi>{EMAIL}</bdi></a></p>
+    </form>
+  </div>
+</section>
+</main>
+""" + _tail_i18n('<script src="assets/request.js" defer></script>\n')
+
+open(f"{OUT}/landing-page.html", "w", encoding="utf-8").write(landing_doc())
+print("written landing-page.html")
+
 # ShipOps and data-cleaning: Product/Service JSON-LD from the visible prices on those pages
 WA_URL = f"https://wa.me/{WA_NUMBER}"
 for _slug, _builder, *extra in (
@@ -1195,6 +1468,10 @@ _today = datetime.date.today().isoformat()
 _sitemap_pages = [
     ("", _today, "weekly", "1.0"),
     ("custom-template.html", _today, "monthly", "0.8"),
+    ("landing-page.html", _today, "monthly", "0.9"),
+    ("finnish-vat-calculator.html", _today, "monthly", "0.8"),
+    ("dish-cost-menu-pricing.html", _today, "monthly", "0.8"),
+    ("shop-inventory.html", _today, "monthly", "0.8"),
     ("shipops-sales.html", _today, "monthly", "0.8"),
     ("data-cleaning.html", _today, "monthly", "0.8"),
     ("about.html", _today, "monthly", "0.7"),
