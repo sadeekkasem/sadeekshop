@@ -153,24 +153,24 @@ def header(pre, cur=""):
       <a href="landing-page.html" data-i18n="nav.web">{e(t("nav.web"))}</a>
       <a href="{pre}#demo" data-i18n="nav.demo">{e(t("nav.demo"))}</a>
       <a href="{pre}#free" data-i18n="nav.free">{e(t("nav.free"))}</a>
-      <details class="more">
-        <summary data-i18n="nav.more">{e(t("nav.more"))}</summary>
-        <div class="more-menu">
-          <a href="{pre}#why" data-i18n="nav.why">{e(t("nav.why"))}</a>
-          <a href="{pre}#faq" data-i18n="nav.faq">{e(t("nav.faq"))}</a>
-          <a href="{pre}#contact" data-i18n="nav.contact">{e(t("nav.contact"))}</a>
-          <a href="articles.html" data-i18n="nav.articles">{e(t("nav.articles"))}</a>
-          <a href="excel-functions.html" data-i18n="nav.functions">{e(t("nav.functions"))}</a>
-          <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
-          <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
-          <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
-          <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
-          <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
-          <a href="shop-inventory.html" data-i18n="nav.stock">{e(t("nav.stock"))}</a>
-        </div>
-      </details>
       <a class="nav-cta" href="custom-template.html"{cur} data-i18n="nav.custom">{e(t("nav.custom"))}</a>
     </nav>
+    <details class="more more-edge">
+      <summary data-i18n="nav.more">{e(t("nav.more"))}</summary>
+      <div class="more-menu">
+        <a href="{pre}#why" data-i18n="nav.why">{e(t("nav.why"))}</a>
+        <a href="{pre}#faq" data-i18n="nav.faq">{e(t("nav.faq"))}</a>
+        <a href="{pre}#contact" data-i18n="nav.contact">{e(t("nav.contact"))}</a>
+        <a href="articles.html" data-i18n="nav.articles">{e(t("nav.articles"))}</a>
+        <a href="excel-functions.html" data-i18n="nav.functions">{e(t("nav.functions"))}</a>
+        <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
+        <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
+        <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
+        <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
+        <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
+        <a href="shop-inventory.html" data-i18n="nav.stock">{e(t("nav.stock"))}</a>
+      </div>
+    </details>
     <details class="burger">
       <summary aria-label="menu"><span></span><span></span><span></span></summary>
       <div class="burger-menu" onclick="this.parentNode.removeAttribute('open')">
@@ -192,11 +192,14 @@ def header(pre, cur=""):
       <a href="custom-template.html" data-i18n="nav.custom">{e(t("nav.custom"))}</a>
       </div>
     </details>
-    <div class="lang" role="group" aria-label="{e(t("nav.lang"))}" data-i18n-aria="nav.lang">
-      <button type="button" data-lang="ar" lang="ar" aria-pressed="true">عربي</button>
-      <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
-      <button type="button" data-lang="fi" lang="fi" aria-pressed="false">FI</button>
-    </div>
+    <details class="lang-dd">
+      <summary aria-label="{e(t("nav.lang"))}" data-i18n-aria="nav.lang">{icon("globe","ic sm")}<span data-i18n="lang.cur">{e(t("lang.cur"))}</span></summary>
+      <div class="lang" role="group" aria-label="{e(t("nav.lang"))}" data-i18n-aria="nav.lang" onclick="this.parentNode.removeAttribute('open')">
+        <button type="button" data-lang="ar" lang="ar" aria-pressed="true">العربية</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+        <button type="button" data-lang="fi" lang="fi" aria-pressed="false">Suomi</button>
+      </div>
+    </details>
   </div>
 </header>'''
     return h
@@ -275,6 +278,7 @@ DEMO_SEC = f'''
 </section>
 '''
 
+T["lang.cur"] = {"ar": "عربي", "en": "EN", "fi": "FI"}
 T["stat.count"] = {"ar": str(len(PRODUCTS)), "en": str(len(PRODUCTS)), "fi": str(len(PRODUCTS))}
 og_url = f'<meta property="og:url" content="{SITE_URL}">\n<link rel="canonical" href="{SITE_URL}">' if SITE_URL else ""
 og_img = (SITE_URL + "assets/og-image.jpg") if SITE_URL else "assets/og-image.jpg"
