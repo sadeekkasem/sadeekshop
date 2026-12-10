@@ -180,3 +180,35 @@ body{background:#f4f9f6}
 .btn-ghost-dark{border-color:var(--line);color:var(--g8);background:#fff}
 .cart-clear{font:inherit;font-size:14px;color:#b3261e;background:none;border:0;cursor:pointer;text-decoration:underline;padding:4px;justify-self:center}
 .co-clearwrap{margin:0;text-align:end}
+/* header (desktop): logo | links centred in the free space | request button + language */
+@media (min-width:1025px){
+  .top-in>.nav{margin-inline:auto;align-items:center;gap:6px}
+  .nav a,.nav .more>summary{padding:8px 12px}
+  .nav a.nav-cta{margin-inline-start:14px;padding:8px 16px}
+}
+@media (min-width:1025px) and (max-width:1280px){
+  .nav{gap:2px}
+  .nav a,.nav .more>summary{padding:7px 8px;font-size:14px}
+  .nav a.nav-cta{margin-inline-start:8px}
+}
+/* "More" sits at the edge, beside the language menu */
+.top-in>.more{position:relative}
+.top-in>.more>summary{list-style:none;cursor:pointer;color:#d3e6db;font-weight:600;font-size:15px;padding:8px 12px;border-radius:10px;user-select:none;white-space:nowrap}
+.top-in>.more>summary::-webkit-details-marker{display:none}
+.top-in>.more>summary::after{content:"\25BE";font-size:11px;margin-inline-start:5px;opacity:.7}
+.top-in>.more>summary:hover,.top-in>.more[open]>summary{background:rgba(255,255,255,.09);color:#fff}
+.top-in>.more .more-menu{inset-inline-end:auto;inset-inline-start:0}
+/* language: one small dropdown */
+.lang-dd{position:relative}
+.lang-dd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:14px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);user-select:none;white-space:nowrap}
+.lang-dd>summary::-webkit-details-marker{display:none}
+.lang-dd>summary::after{content:"\25BE";font-size:11px;opacity:.7}
+.lang-dd>summary:hover,.lang-dd[open]>summary{background:rgba(255,255,255,.16)}
+.lang-dd>summary .ic{width:17px;height:17px}
+.top .lang-dd .lang{position:absolute;inset-inline-end:0;top:calc(100% + 8px);display:grid;gap:2px;min-width:150px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh2);z-index:80;margin:0}
+.top .lang-dd .lang button{color:var(--ink);text-align:start;padding:9px 12px;border-radius:9px;font-size:15px}
+.top .lang-dd .lang button:hover{background:var(--g1)}
+.top .lang-dd .lang button[aria-pressed=true]{background:var(--g1);color:var(--g8);box-shadow:none}
+.lang-dd:not([open]) .lang{display:none!important}
+@media (max-width:1024px){.top-in>.more{display:none}}
+.more-menu a{text-decoration:none;font-weight:600}
