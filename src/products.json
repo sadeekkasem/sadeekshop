@@ -66,7 +66,10 @@
  "gumroad": "",
  "sikka": "https://sikka.me/sadeekshop/product/%D9%85%D8%A7-%D9%84%D9%83-%D9%88%D9%85%D8%A7-%D8%B9%D9%84%D9%8A%D9%83-mwxjkj84",
  "wide": false,
- "demo": []
+ "demo": [],
+  "demo_files": {
+    "ar": "https://drive.google.com/file/d/16BKB-dP7ON3ws37mTJ9i_Hzq7WWnwt1f/view"
+  }
 },
 {
  "slug": "kirjanpito-n8n",
@@ -147,7 +150,7 @@
   "desc_ar": "سجّل القيد من فورم ويب فيُكتب في Excel وتظهر التقارير فوراً. تثبيت بضغطة زر.",
   "desc_en": "Record the entry in a web form; it is written in Excel and the reports appear at once. One-click install.",
   "desc_fi": "Kirjaa vienti verkkolomakkeella: se kirjoitetaan Exceliin ja raportit näkyvät heti. Asennus yhdellä napsautuksella.",
-  "price": 10,
+  "price": 5,
   "languages": [
    "ar"
   ],
@@ -194,7 +197,7 @@
   "desc_ar": "سجّل مصاريفك واسأل عنها بالعربي، مع تنبيهات الميزانية وتقرير شهري PDF. بلا اشتراك.",
   "desc_en": "Record your expenses and ask about them in Arabic, with budget alerts and a monthly PDF report. No subscription.",
   "desc_fi": "Kirjaa kulusi ja kysy niistä arabiaksi; mukana budjettihälytykset ja kuukausittainen PDF-raportti. Ei tilausmaksua.",
-  "price": 10,
+  "price": 5,
   "languages": [
    "ar"
   ],
@@ -226,7 +229,10 @@
     "en": "A printable monthly Arabic PDF report: total, budget and remaining amount, spending by category, the largest expenses, and notes from your data.",
     "fi": "Tulostettava kuukausittainen arabiankielinen PDF-raportti: kokonaissumma, budjetti ja jäljellä oleva, kulut kategoriottain, suurimmat kulut ja havainnot tiedoistasi."
    }
-  ]
+  ],
+   "demo_files": {
+     "ar": "https://drive.google.com/file/d/1jmx63VJnv5iUbBN8O19an-ZIu46JGxUy/view"
+   }
  },
  {
   "slug": "daily-autopost",
@@ -237,7 +243,7 @@
   "desc_ar": "منشوراتك تُنشر وحدها كل يوم على 9 منصات من ملف Excel واحد.",
   "desc_en": "Your posts are published every day on 9 platforms from a single Excel file.",
   "desc_fi": "Julkaisusi lähtevät joka päivä 9 alustalle yhdestä Excel-tiedostosta.",
-  "price": 10,
+  "price": 5,
   "languages": [
    "ar"
   ],
@@ -1174,7 +1180,12 @@
            "en": "A printable yearly report for one car or for all cars.",
            "fi": "Tulostettava vuosiraportti yhdelle autolle tai kaikille autoille."
         }
-     ]
+     ],
+    "demo_files": {
+      "ar": "https://drive.google.com/file/d/1dEHXy_qUKFB7RPEYYrfv9FHTOUWf-tYp/view",
+      "en": "https://drive.google.com/file/d/162oaieJHag7aDSDY-uiyaM28M0e9nSxl/view",
+      "fi": "https://drive.google.com/file/d/1hR3URC9KaQOv6Q_hL_3CQcL3w3EN3pHa/view"
+    }
   },
   {
      "slug": "miaad-subscriptions-bills",
@@ -1230,7 +1241,12 @@
            "en": "Yearly report of subscriptions and paid bills.",
            "fi": "Vuosiraportti tilauksista ja maksetuista laskuista."
         }
-     ]
+     ],
+    "demo_files": {
+      "ar": "https://drive.google.com/file/d/1UAjhWyAnSiDzRTq0Q9c6GSR3RSiP-hhB/view",
+      "en": "https://drive.google.com/file/d/1mQSnN7jW6oZAQ6aMIa_U97WD47IG-hdU/view",
+      "fi": "https://drive.google.com/file/d/1ock6HdS-PTQOYTCcy3x4dn_ZNYdqx5Yt/view"
+    }
   },
   {
    "slug": "installments-pro-ar",

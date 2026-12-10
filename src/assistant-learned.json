@@ -62,9 +62,9 @@
     ]
    },
    "answer": {
-    "ar": "اختر القالب من صفحة القوالب واضغط زر الشراء، وادفع بأمان عبر Payhip أو Etsy (وبعض القوالب متوفرة أيضًا في متجر سكة SIKKA). الملف يصلك فورًا بعد الدفع.",
-    "en": "Pick a template on the templates page, press Buy and pay securely on Payhip or Etsy (some templates are also on SIKKA). You get the file right after payment.",
-    "fi": "Valitse pohja, paina Osta ja maksa turvallisesti Payhipissä tai Etsyssä (osa myös SIKKAssa). Saat tiedoston heti maksun jälkeen."
+    "ar": "اختر القالب من صفحة القوالب واضغط زر الشراء، وادفع بأمان في متجر سكة SIKKA.",
+    "en": "Pick a template on the templates page, press Buy and pay securely in the SIKKA store.",
+    "fi": "Valitse pohja, paina Osta ja maksa turvallisesti SIKKA-kaupassa."
    },
    "links": [
     {
@@ -105,26 +105,18 @@
     ]
    },
    "answer": {
-    "ar": "الدفع يتم بأمان داخل صفحة الدفع في Payhip أو Etsy أو سكة، وطرق الدفع المتاحة تظهر هناك.\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
-    "en": "Payment is made securely at the Payhip, Etsy or SIKKA checkout, which shows the available methods.\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
-    "fi": "Maksu tehdään turvallisesti Payhipin, Etsyn tai SIKKAn kassalla, jossa näkyvät maksutavat.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
+    "ar": "الدفع يتم بأمان داخل صفحة الدفع في متجر سكة، وطرق الدفع المتاحة تظهر هناك.\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
+    "en": "Payment is made securely at the SIKKA checkout, which shows the available methods.\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
+    "fi": "Maksu tehdään turvallisesti SIKKAn kassalla, jossa näkyvät maksutavat.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
    },
    "links": [
     {
      "t": {
-      "ar": "متجر Payhip",
-      "en": "Payhip store",
-      "fi": "Payhip-kauppa"
+      "ar": "متجر سكة",
+      "en": "SIKKA store",
+      "fi": "SIKKA-kauppa"
      },
-     "h": "https://payhip.com/KirjanpitoPlus"
-    },
-    {
-     "t": {
-      "ar": "متجر Etsy",
-      "en": "Etsy shop",
-      "fi": "Etsy-kauppa"
-     },
-     "h": "https://sadeekshop.etsy.com"
+     "h": "https://sikka.me/sadeekshop"
     }
    ],
    "handoff": true,
@@ -251,9 +243,9 @@
     ]
    },
    "answer": {
-    "ar": "الدفع بحوالة محلية أو شام كاش مذكور في الموقع لاشتراك نظام ShipOps فقط. أما القوالب فتُشترى من Payhip أو Etsy أو سكة.\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
-    "en": "Local transfer or Sham Cash is listed on the site only for the ShipOps subscription. Templates are bought on Payhip, Etsy or SIKKA.\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
-    "fi": "Paikallinen siirto tai Sham Cash mainitaan vain ShipOps-tilaukselle. Pohjat ostetaan Payhipistä, Etsystä tai SIKKAsta.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
+    "ar": "الدفع بحوالة محلية أو شام كاش مذكور في الموقع لاشتراك نظام ShipOps فقط. أما القوالب فتُشترى من متجر سكة.\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
+    "en": "Local transfer or Sham Cash is listed on the site only for the ShipOps subscription. Templates are bought in the SIKKA store.\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
+    "fi": "Paikallinen siirto tai Sham Cash mainitaan vain ShipOps-tilaukselle. Pohjat ostetaan SIKKA-kaupasta.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
    },
    "links": [
     {
@@ -389,26 +381,18 @@
     ]
    },
    "answer": {
-    "ar": "نفس الأسعار في Payhip وEtsy.",
-    "en": "Prices are the same on Payhip and Etsy.",
-    "fi": "Hinnat ovat samat Payhipissä ja Etsyssä."
+    "ar": "القوالب تُباع الآن من متجر سكة فقط، والسعر المعروض على موقعنا هو سعرها هناك.",
+    "en": "Templates are now sold only in the SIKKA store; the price on our site is the price there.",
+    "fi": "Pohjia myydään nyt vain SIKKA-kaupassa; sivustomme hinta on sama kuin siellä."
    },
    "links": [
     {
      "t": {
-      "ar": "متجر Payhip",
-      "en": "Payhip store",
-      "fi": "Payhip-kauppa"
+      "ar": "متجر سكة",
+      "en": "SIKKA store",
+      "fi": "SIKKA-kauppa"
      },
-     "h": "https://payhip.com/KirjanpitoPlus"
-    },
-    {
-     "t": {
-      "ar": "متجر Etsy",
-      "en": "Etsy shop",
-      "fi": "Etsy-kauppa"
-     },
-     "h": "https://sadeekshop.etsy.com"
+     "h": "https://sikka.me/sadeekshop"
     }
    ],
    "_variants": [
@@ -476,18 +460,18 @@
     ]
    },
    "answer": {
-    "ar": "متجرنا على Etsy:",
-    "en": "Our Etsy shop:",
-    "fi": "Etsy-kauppamme:"
+    "ar": "القوالب تُباع الآن عبر متجر سكة فقط:",
+    "en": "Templates are now sold only in our SIKKA store:",
+    "fi": "Pohjia myydään nyt vain SIKKA-kaupassamme:"
    },
    "links": [
     {
      "t": {
-      "ar": "متجر Etsy",
-      "en": "Etsy shop",
-      "fi": "Etsy-kauppa"
+      "ar": "متجر سكة",
+      "en": "SIKKA store",
+      "fi": "SIKKA-kauppa"
      },
-     "h": "https://sadeekshop.etsy.com"
+     "h": "https://sikka.me/sadeekshop"
     }
    ],
    "_variants": [
@@ -516,18 +500,18 @@
     ]
    },
    "answer": {
-    "ar": "متجرنا على Payhip:",
-    "en": "Our Payhip store:",
-    "fi": "Payhip-kauppamme:"
+    "ar": "القوالب تُباع الآن عبر متجر سكة فقط:",
+    "en": "Templates are now sold only in our SIKKA store:",
+    "fi": "Pohjia myydään nyt vain SIKKA-kaupassamme:"
    },
    "links": [
     {
      "t": {
-      "ar": "متجر Payhip",
-      "en": "Payhip store",
-      "fi": "Payhip-kauppa"
+      "ar": "متجر سكة",
+      "en": "SIKKA store",
+      "fi": "SIKKA-kauppa"
      },
-     "h": "https://payhip.com/KirjanpitoPlus"
+     "h": "https://sikka.me/sadeekshop"
     }
    ],
    "_variants": [
@@ -705,26 +689,18 @@
     ]
    },
    "answer": {
-    "ar": "الدفع يتم بأمان عبر منصات Payhip أو Etsy (أو سكة).",
-    "en": "Payment is made securely through Payhip or Etsy (or SIKKA).",
-    "fi": "Maksu tehdään turvallisesti Payhipissä tai Etsyssä (tai SIKKAssa)."
+    "ar": "الدفع يتم بأمان عبر متجر سكة SIKKA.",
+    "en": "Payment is made securely through the SIKKA store.",
+    "fi": "Maksu tehdään turvallisesti SIKKA-kaupassa."
    },
    "links": [
     {
      "t": {
-      "ar": "متجر Payhip",
-      "en": "Payhip store",
-      "fi": "Payhip-kauppa"
+      "ar": "متجر سكة",
+      "en": "SIKKA store",
+      "fi": "SIKKA-kauppa"
      },
-     "h": "https://payhip.com/KirjanpitoPlus"
-    },
-    {
-     "t": {
-      "ar": "متجر Etsy",
-      "en": "Etsy shop",
-      "fi": "Etsy-kauppa"
-     },
-     "h": "https://sadeekshop.etsy.com"
+     "h": "https://sikka.me/sadeekshop"
     }
    ],
    "_variants": [
@@ -757,9 +733,9 @@
     ]
    },
    "answer": {
-    "ar": "لأنها ملفات رقمية، لا تُقبل الإرجاعات عادةً، وتُعالج أي طلبات استرداد حسب سياسة المنصة التي اشتريت منها (Payhip أو Etsy). إذا لم يعمل شيء كما يجب، راسلنا ونساعدك.",
-    "en": "Because these are digital files, returns are generally not accepted, and refund requests follow the policy of the platform you bought from (Payhip or Etsy). If something doesn't work, message us and we'll help.",
-    "fi": "Digitaalisia tiedostoja ei yleensä palauteta, ja hyvityspyynnöt käsitellään ostoalustan (Payhip tai Etsy) ehtojen mukaan. Jos jokin ei toimi, ota yhteyttä."
+    "ar": "لأنها ملفات رقمية، لا تُقبل الإرجاعات عادةً، وتُعالج أي طلبات استرداد حسب سياسة متجر سكة. إذا لم يعمل شيء كما يجب، راسلنا ونساعدك.",
+    "en": "Because these are digital files, returns are generally not accepted, and refund requests follow the SIKKA store's policy. If something doesn't work, message us and we'll help.",
+    "fi": "Digitaalisia tiedostoja ei yleensä palauteta, ja hyvityspyynnöt käsitellään SIKKA-kaupan ehtojen mukaan. Jos jokin ei toimi, ota yhteyttä."
    },
    "_variants": [
     "بدي استرجع المبلغ",
@@ -790,9 +766,9 @@
     ]
    },
    "answer": {
-    "ar": "الاسترداد يخضع لسياسة المنصة التي اشتريت منها (Payhip أو Etsy).\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
-    "en": "Refunds follow the policy of the platform you bought from (Payhip or Etsy).\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
-    "fi": "Hyvitykset noudattavat ostoalustan ehtoja.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
+    "ar": "الاسترداد يخضع لسياسة متجر سكة.\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
+    "en": "Refunds follow the SIKKA store's policy.\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
+    "fi": "Hyvitykset noudattavat SIKKA-kaupan ehtoja.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
    },
    "handoff": true,
    "_variants": [
@@ -826,9 +802,9 @@
     ]
    },
    "answer": {
-    "ar": "هذه منتجات رقمية بتحميل فوري. في Payhip يظهر رابط التحميل بعد الدفع ويصلك أيضًا بالبريد الإلكتروني، وفي Etsy تجد الملفات في صفحة مشترياتك. لا يتم شحن أي شيء.",
-    "en": "These are digital products with instant download. On Payhip the download link appears after payment and is also emailed to you; on Etsy the files are in your Purchases page. Nothing is shipped.",
-    "fi": "Digitaalisia tuotteita, ladattavissa heti. Payhipissä latauslinkki näkyy maksun jälkeen ja tulee sähköpostiin, Etsyssä tiedostot ovat Ostokset-sivulla. Mitään ei postiteta."
+    "ar": "هذه منتجات رقمية. بعد الدفع في متجر سكة تحصل على الملف من المتجر نفسه. لا يتم شحن أي شيء.",
+    "en": "These are digital products. After paying in the SIKKA store you get the file from the store itself. Nothing is shipped.",
+    "fi": "Digitaalisia tuotteita: maksun jälkeen saat tiedoston SIKKA-kaupasta. Mitään ei postiteta."
    },
    "_variants": [
     "كيف بيوصلني الملف بعد الدفع",
@@ -968,9 +944,9 @@
     ]
    },
    "answer": {
-    "ar": "في Payhip يصلك رابط التحميل بالبريد الإلكتروني، وفي Etsy تجد الملفات في صفحة مشترياتك.\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
-    "en": "On Payhip the download link is emailed to you; on Etsy the files are in your Purchases page.\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
-    "fi": "Payhip lähettää latauslinkin sähköpostiin, Etsyssä tiedostot ovat Ostokset-sivulla.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
+    "ar": "الملف تحصل عليه من متجر سكة الذي اشتريت منه.\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
+    "en": "You get the file from the SIKKA store you bought from.\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
+    "fi": "Saat tiedoston SIKKA-kaupasta, josta ostit.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
    },
    "handoff": true,
    "_variants": [
@@ -1008,9 +984,9 @@
     ]
    },
    "answer": {
-    "ar": "في Payhip يظهر رابط التحميل مباشرة بعد الدفع ويُرسل للبريد أيضًا. في Etsy الملفات في صفحة مشترياتك.\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
-    "en": "On Payhip the link appears right after payment and is also emailed. On Etsy the files are in your Purchases page.\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
-    "fi": "Payhipissä linkki näkyy heti ja tulee sähköpostiin. Etsyssä Ostokset-sivulla.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
+    "ar": "الملف يصلك من متجر سكة بعد الدفع.\nما عندي معلومة مؤكدة عن هذا على الموقع، وما بدي أعطيك جواب غير دقيق. راسلنا على واتساب أو الإيميل ونأكد لك.",
+    "en": "The file comes from the SIKKA store after payment.\nThe website doesn't state this, and I don't want to give you an unconfirmed answer. Message us on WhatsApp or by email and we'll confirm.",
+    "fi": "Tiedosto tulee SIKKA-kaupasta maksun jälkeen.\nSivustolla ei kerrota tätä, enkä halua antaa vahvistamatonta vastausta. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vahvistamme."
    },
    "handoff": true,
    "_variants": [

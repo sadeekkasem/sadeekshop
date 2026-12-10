@@ -212,3 +212,27 @@ NEED_PAGES = [
     ("dish-cost-menu-pricing.html", "dish", ["free-dish-cost", "restaurant-food-cost"], "acc", "dish"),
     ("shop-inventory.html", "stk", ["shop-stock-profit", "inventory-pro"], "stock", "stock"),
 ]
+
+# ---- SIKKA only: every sale goes through the SIKKA store (owner's decision 10.12.2026) ----
+S.update({
+ "products.sub": _d("الشراء عبر متجري في SIKKA. كل بطاقة توضح لغات القالب.", "Buy from my SIKKA store. Each card shows the languages included.",
+                    "Osta SIKKA-kaupastani. Jokaisessa kortissa näkyvät pohjan kielet."),
+ "hero.stores": _d("متوفرة في", "Available on", "Saatavilla:"),
+ "how.1d": _d("اختر القالب وادفع بأمان عبر متجر SIKKA.", "Pick a template and pay securely in the SIKKA store.", "Valitse pohja ja maksa turvallisesti SIKKA-kaupassa."),
+ "faq.1a": _d("هذه منتجات رقمية. بعد الدفع في متجر SIKKA تحصل على الملف من المتجر نفسه. لا يتم شحن أي شيء.",
+              "These are digital products. After paying in the SIKKA store you get the file from the store itself. Nothing is shipped.",
+              "Tuotteet ovat digitaalisia. Kun maksat SIKKA-kaupassa, saat tiedoston suoraan kaupasta. Mitään ei lähetetä postitse."),
+ "faq.4a": _d("لأنها ملفات رقمية، لا تُقبل الإرجاعات عادةً، وتُعالج أي طلبات استرداد حسب سياسة متجر SIKKA. إذا لم يعمل شيء كما يجب، راسلني وسأساعدك.",
+              "Because these are digital files, returns are generally not accepted, and any refund request is handled under the SIKKA store's policy. If something doesn't work, email me and I'll help.",
+              "Koska kyse on digitaalisista tiedostoista, palautuksia ei yleensä hyväksytä, ja hyvityspyynnöt käsitellään SIKKA-kaupan ehtojen mukaan. Jos jokin ei toimi, lähetä minulle sähköpostia, niin autan."),
+ "legal.privacy.s7.d": _d("هذا الموقع لا يستلم المدفوعات ولا يعالج بيانات البطاقة. الشراء يتم عبر متجر SIKKA، وله سياسة خصوصية خاصة به.",
+                          "This site does not take payments or process card details. Purchases are completed in the SIKKA store, which has its own privacy policy.",
+                          "Tämä sivusto ei vastaanota maksuja eikä käsittele korttitietoja. Ostot tehdään SIKKA-kaupassa, jolla on oma tietosuojakäytäntönsä."),
+ "legal.terms.s2.d": _d("الشراء يتم عبر متجر SIKKA، وتسري شروط الدفع والتسليم والاسترداد الخاصة به. لا نحدد في هذا الموقع مدة استرداد مستقلة؛ أي طلب استرداد يُعالَج حسب سياسة SIKKA. إذا لم يعمل الملف كما يجب، راسلنا وسنساعدك.",
+                        "Purchases are completed in the SIKKA store, and its checkout, delivery and refund terms apply. This site does not set a separate refund period; any refund request is handled under SIKKA's policy. If a file does not work as it should, contact us and we will help.",
+                        "Ostot tehdään SIKKA-kaupassa, ja sen maksu-, toimitus- ja palautusehdot ovat voimassa. Tämä sivusto ei aseta erillistä palautusaikaa; palautuspyynnöt käsitellään SIKKAn käytännön mukaan. Jos tiedosto ei toimi kuten pitäisi, ota yhteyttä, niin autamme."),
+ "about.page.s4.d": _d("الشراء يتم عبر متجري في ⁦SIKKA⁩. هذا الموقع لا يستلم المدفوعات ولا يعالج بيانات البطاقة. بعد الدفع تحصل على الملف الرقمي من المتجر مباشرة.",
+                       "Purchases are completed in my SIKKA store. This site does not take payments or process card details. After payment you get the digital file directly from the store.",
+                       "Ostot tehdään SIKKA-kaupassani. Tämä sivusto ei vastaanota maksuja eikä käsittele korttitietoja. Maksun jälkeen saat digitaalisen tiedoston suoraan kaupasta."),
+})
+SIKKA_ONLY = True
