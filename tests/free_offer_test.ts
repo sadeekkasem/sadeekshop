@@ -56,9 +56,17 @@ Deno.test("template without an uploaded file → 404, no lead saved", async () =
   eq((await post({ email: "a@b.co", slug: "missing" })).status, 404, "unknown");
   eq(calls.some((c) => c.url.includes("on_conflict")), false, "no insert");
 });
-Deno.test("packs outside the offer and the unreleased dental file are never served", async () => {
-  for (const s of ["masarifi", "american-journal", "kirjanpito-n8n", "daily-autopost", "dental-clinic-manager"]) {
-    reset(); eq((await post({ email: "a@b.co", slug: s })).status, 404, s); eq(calls.length, 0, s + " calls");
+Deno.test("kirjanpito-n8n is outside the offer and never served, even with a file", async () => {
+  reset(); product = { slug: "kirjanpito-n8n", file_path: "kirjanpito-n8n/v1-x.zip" };
+  eq((await post({ email: "a@b.co", slug: "kirjanpito-n8n" })).status, 404, "kirjanpito-n8n"); eq(calls.length, 0, "calls");
+});
+Deno.test("daily-autopost, masarifi, american-journal and dental are served when their file is uploaded, and not before", async () => {
+  for (const s of ["daily-autopost", "masarifi", "american-journal", "dental-clinic-manager"]) {
+    reset(); product = { slug: s, file_path: null };
+    eq((await post({ email: "a@b.co", slug: s })).status, 404, s + " without file"); eq(calls.some((c) => c.url.includes("on_conflict")), false, s + " no lead without file");
+    reset(); product = { slug: s, file_path: s + "/v1-file.zip" };
+    const r = await post({ email: "a@b.co", slug: s }); eq(r.status, 200, s + " with file");
+    eq(calls.some((c) => c.url.includes("on_conflict")), true, s + " lead saved");
   }
 });
 Deno.test("hourly ceiling → 429", async () => {

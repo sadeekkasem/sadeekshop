@@ -94,6 +94,12 @@ def _offer_on():
     # FREE_OFFER_TODAY=2027-01-11 pretends today is that day (tests only: proves the build gives the buy buttons back after the end)
     return FO.is_on(os.environ.get("FREE_OFFER_TODAY") or datetime.now(ZoneInfo("Europe/Helsinki")).date().isoformat())
 OFFER_ON = _offer_on()
+if OFFER_ON:
+    # A product with its full file uploaded (e.g. dental-clinic-manager: no store link, so the panel marks it "soon") is free to download now,
+    # so it is not "coming soon" while the offer runs. The build after the end date brings "soon" back by itself.
+    for _p in PRODUCTS:
+        if _p.get("status") == "soon" and _p.get("site") and not _p.get("download") and _p.get("id") not in FO.EXCLUDE:
+            _p["status"] = ""
 
 def free_ok(p):
     if not OFFER_ON or p.get("status") == "soon" or p.get("download") or p.get("id") in FO.EXCLUDE:

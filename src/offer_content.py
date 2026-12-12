@@ -5,8 +5,10 @@ The Arabic date uses isolate marks (U+2066/U+2069) so 10/1/2027 is not flipped i
 END_DATE = "2027-01-10"                 # last day of the offer, Finland time
 END_UTC = "2027-01-10T22:00:00Z"        # = 23:59:59 on 10 Jan 2027 in Finland (UTC+2 in January)
 
-# Not Excel files (n8n automations and Windows apps): sold normally, not part of the free offer.
-EXCLUDE = frozenset({"kirjanpito-n8n", "daily-autopost", "american-journal", "masarifi"})
+# Not part of the free offer. Since 12.12.2026 (sadeek) the n8n/Windows packs daily-autopost, masarifi and american-journal
+# and the dental clinic file are included: a product is in the offer when its full file is uploaded (products.file_path).
+# kirjanpito-n8n stays out (sadeek did not ask for it and it has no file).
+EXCLUDE = frozenset({"kirjanpito-n8n"})
 
 def is_on(today_iso):
     """The offer is on up to and including its last day. today_iso is today's date in Finland, like 2026-12-12."""

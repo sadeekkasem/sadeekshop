@@ -15,8 +15,8 @@ const DEFAULT_END = "2027-01-10T22:00:00Z";
 const ORIGINS = ["https://www.skillpostapp.com", "https://skillpostapp.com", "https://sadeekkasem.github.io"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-// Not part of the offer (not Excel templates, or not on sale yet). Keep in step with EXCLUDE in src/offer_content.py.
-const NOT_FREE = new Set(["kirjanpito-n8n", "daily-autopost", "american-journal", "masarifi", "dental-clinic-manager"]);
+// Not part of the offer. Keep in step with EXCLUDE in src/offer_content.py. Everything else is served only if products.file_path is set.
+const NOT_FREE = new Set(["kirjanpito-n8n"]);
 const HOURLY_LIMIT = 300; // new downloads per hour for the whole site; stops scripts from flooding the table
 
 function cors(req: Request): Record<string, string> {

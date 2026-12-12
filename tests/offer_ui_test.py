@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 SITE = Path(sys.argv[1] if len(sys.argv) > 1 else "_site_preview").resolve()
 SB = "https://opauvtpuiqrywpsgcorv.supabase.co"
 END_MS = 1799618400000  # 2027-01-10T22:00:00Z
+NEW4 = ("daily-autopost", "masarifi", "american-journal", "dental-clinic-manager")
 errors, passed = [], 0
 
 def check(cond, msg):
@@ -59,7 +60,7 @@ def run():
         pg, calls, ctx = new_page(now_ms=END_MS - 86400000)
         pg.goto(BASE + "index.html"); pg.wait_for_load_state("networkidle")
         btns = pg.locator("[data-free-open]")
-        check(btns.count() == 21, f"free buttons on homepage (21 Excel templates): {btns.count()}")
+        check(btns.count() == 25, f"free buttons on homepage (21 Excel templates + the 4 added on 12.12.2026): {btns.count()}")
         # sadeek (Dec 12 2026): during the offer the buy buttons of the 21 templates are hidden and cannot be clicked
         held_ids = [i for i in pg.eval_on_selector_all("[data-free-open]", "els => els.map(e => e.getAttribute('data-free-open'))")]
         for pid in held_ids:
@@ -71,9 +72,19 @@ def run():
         check(pg.locator("a.btn-buy[href]:visible").count() == len(pg.locator("a.btn-buy:visible").all()), "every visible buy button has a link")
         for ex in ("american-journal", "masarifi"):
             check(pg.locator(f'.card[data-pid="{ex}"] a.btn-buy:visible').count() == 0, f"{ex} (not in the offer): no SIKKA buy button (sales stopped 12.12.2026)")
-        for ex in ("kirjanpito-n8n", "daily-autopost", "american-journal", "masarifi"):
+        for ex in ("kirjanpito-n8n",):
             check(pg.locator(f'[data-free-open="{ex}"]').count() == 0 and pg.locator(f'.card[data-pid="{ex}"] .offer').count() == 0, f"{ex} is not part of the offer")
             check(pg.locator(f'.card[data-pid="{ex}"] .btn-buy').count() == 0, f"{ex} has no SIKKA buy button (sales stopped)")
+        check(pg.locator(".card .offer-note").count() == 25, f"offer note on 25 cards: {pg.locator('.card .offer-note').count()}")
+        for ex in NEW4:  # the 4 added on 12.12.2026: note + free button on the card, no 'coming soon', popup works up to the (faked) download link
+            check(pg.locator(f'.card[data-pid="{ex}"] .offer-note').count() == 1 and pg.locator(f'.card[data-pid="{ex}"] [data-free-open="{ex}"]').count() == 1, f"{ex}: offer note and free button on the card")
+            check(pg.locator(f'.card[data-pid="{ex}"] .btn-soon, .card[data-pid="{ex}"] .tag-soon').count() == 0, f"{ex}: not marked coming soon")
+            n0 = len(calls)
+            pg.locator(f'[data-free-open="{ex}"]').scroll_into_view_if_needed(); pg.locator(f'[data-free-open="{ex}"]').click()
+            pg.fill("#foEmail", "a@b.co"); pg.check("#foConsent"); pg.click("#foGo"); pg.wait_for_selector("#foOk:not([hidden])")
+            check(len(calls) == n0 + 1 and calls[-1][1]["slug"] == ex, f"{ex}: request carries its own slug")
+            pg.reload(); pg.wait_for_load_state("networkidle")
+        calls.clear()
         check(pg.locator(".offer-note").first.inner_text().replace("\u2066", "").replace("\u2069", "") == "مجاني للتجربة حتى 10/1/2027 — بدون أي التزام، كل ما نطلبه رأيك", "Arabic note text: " + pg.locator(".offer-note").first.inner_text())
         check(pg.locator(".btn-free").first.inner_text().strip() == "تحميل مجاني للتجربة", "free button label: " + pg.locator(".btn-free").first.inner_text())
         offer_copy = " ".join(pg.locator(".offer, .tag-free").all_inner_texts())

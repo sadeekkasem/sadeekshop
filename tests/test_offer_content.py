@@ -31,5 +31,5 @@ for k, v in FO.S.items():
 eq(FO.S["offer.note"]["ar"].replace("\u2066", "").replace("\u2069", ""), "مجاني للتجربة حتى 10/1/2027 — بدون أي التزام، كل ما نطلبه رأيك", "Arabic note")
 eq(FO.S["offer.note"]["en"], "Free to try until 10 Jan 2027 — no obligation, we just ask for your honest review", "English note")
 if re.search(r"\bAI\b|ذكاء اصطناعي|artificial", txt, re.I): errs.append("mentions AI")
-eq(sorted(FO.EXCLUDE), ["american-journal", "daily-autopost", "kirjanpito-n8n", "masarifi"], "excluded packs")
+eq(sorted(FO.EXCLUDE), ["kirjanpito-n8n"], "excluded packs")
 print("OK" if not errs else "\n".join(errs)); sys.exit(1 if errs else 0)
