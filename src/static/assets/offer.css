@@ -1,0 +1,47 @@
+/* Free-download offer (until 10 Jan 2027): card strip, email popup, reviews. Uses the site's colours. */
+.tag-free{background:var(--g7)!important;color:#fff!important;box-shadow:0 6px 16px rgba(14,90,53,.35)!important}
+.offer{margin-top:12px;padding:12px 14px;border:1.5px dashed var(--g5);border-radius:14px;background:var(--g0);display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.offer .btn-free{background:var(--y);color:var(--ink);justify-content:center;padding:10px 16px;font-weight:800}
+.offer .btn-free:hover{background:var(--y2)}
+.offer-note{margin:0;font-size:13.5px;color:var(--g8);font-weight:700;text-align:center}
+.pp-info .offer{margin-top:16px}
+
+.fo-dlg{border:0;padding:0;background:transparent;max-width:100vw;max-height:100dvh;margin:auto;overflow:visible}
+.fo-dlg::backdrop{background:rgba(3,18,10,.7)}
+.fo-box{position:relative;background:#fff;color:var(--ink);border-radius:20px;padding:26px 24px 22px;width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;box-shadow:var(--sh2)}
+.fo-box h2{font-size:1.25rem;margin:0 0 .15em;color:var(--g8);padding-inline-end:36px}
+.fo-name{margin:0 0 .8em;color:var(--mut);font-weight:700;font-size:.95rem}
+.fo-x{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border:0;border-radius:50%;background:var(--g1);color:var(--g8);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.fo-lead{margin:0 0 .9em;font-size:.97rem}
+.fo-box label,.rv-form label,.rv-form legend{display:block;font-weight:700;margin:10px 0 4px;font-size:.95rem}
+.fo-box input[type=email],.rv-form input[type=text],.rv-form textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;min-height:48px}
+.rv-form textarea{resize:vertical;min-height:110px}
+.fo-box input:focus,.rv-form input:focus,.rv-form textarea:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3px var(--g1);background:#fff}
+.fo-box .fo-check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.9rem;margin:12px 0 4px}
+.fo-check input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--g7)}
+.fo-small{margin:6px 0 12px;font-size:.85rem;color:var(--mut)}
+.fo-msg{margin:8px 0;padding:9px 12px;border-radius:10px;background:#fdecec;color:#8a1111;font-weight:700;font-size:.92rem}
+.fo-msg.ok{background:var(--g1);color:var(--g8)}
+.fo-box input.fo-hp,.rv-form input.fo-hp{position:absolute;top:0;inset-inline-start:0;width:1px;min-height:0;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none;padding:0;border:0}
+.fo-box .btn-lg,.rv-form .btn-lg{width:100%;justify-content:center}
+#foOk .btn{width:100%;justify-content:center;margin-top:8px}
+html.fo-lock{overflow:hidden}
+
+.rv-sec{padding-block:36px}
+.rv-list{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:12px}
+.rv-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:var(--sh)}
+.rv-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rv-who{font-weight:800}
+.rv-stars-ro{color:#e0a100;letter-spacing:2px}
+.rv-stars-ro .off{color:#d4dcd7}
+.rv-text{margin:.4em 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.rv-date{font-size:.8rem;color:var(--mut)}
+.rv-form{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 22px 24px;box-shadow:var(--sh)}
+.rv-form .pp-h2{margin-top:0}
+.rv-rate{border:0;margin:0;padding:0}
+.rv-stars{display:flex;gap:4px}
+.rv-stars label{margin:0;cursor:pointer;font-size:2rem;line-height:1;color:#cfd8d3;padding:2px 4px}
+.rv-stars input{position:absolute;opacity:0;width:1px;height:1px}
+.rv-stars label.on{color:#e0a100}
+.rv-stars label:focus-within{outline:3px solid var(--y2);border-radius:8px}
+@media (max-width:640px){.fo-box{padding:22px 18px 18px}.rv-form{padding:18px 16px 20px}}

@@ -6,6 +6,8 @@ OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path
 from content import *
 import services_content as SC
 T.update(SC.S)
+import offer_content as FO
+T.update(FO.S)
 REQ_TYPES.insert(REQ_TYPES.index("other"), "landing")
 if SC.SIKKA_ONLY:
     PAYHIP_STORE = ETSY_SHOP = ""  # no Payhip/Etsy links anywhere on the site
@@ -74,6 +76,86 @@ def buy_link(p):
         return p["store_url"], (urlparse(p["store_url"]).hostname or "").removeprefix("www.")
     return "", ""
 
+# ---------- free-download offer (until 10 Jan 2027) ----------
+# On while today (Finland time) is not after the last day. FREE_OFFER=0 switches it off for a build.
+# A template gets the free button only when its full file is uploaded in the control panel (products.file_path, private bucket).
+# FREE_OFFER_PREVIEW_ALL=1 is for screenshots only: it shows the button on every template that has a store link.
+def _offer_on():
+    if os.environ.get("FREE_OFFER") == "0":
+        return False
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return FO.is_on(datetime.now(ZoneInfo("Europe/Helsinki")).date().isoformat())
+OFFER_ON = _offer_on()
+
+def free_ok(p):
+    if not OFFER_ON or p.get("status") == "soon" or p.get("download"):
+        return False
+    return bool(p.get("site")) or (os.environ.get("FREE_OFFER_PREVIEW_ALL") == "1" and bool(p.get("sikka")))
+
+def offer_block(p):
+    if not free_ok(p):
+        return ""
+    key = f"offer.note.{p['price']}"
+    T.setdefault(key, FO.note(p["price"]))
+    return (f'<div class="offer" data-offer><button type="button" class="btn btn-free" data-free-open="{e(p["id"])}">'
+            f'{icon("download")}{tx("offer.btn")}</button><p class="offer-note">{tx(key)}</p></div>')
+
+def offer_head(pid=""):
+    """(stylesheet, settings + script). Product pages always get them: approved reviews stay visible after the offer ends."""
+    from catalog import SB_URL, SB_KEY
+    cfg = {"on": OFFER_ON, "end": FO.END_UTC, "sb": SB_URL, "key": SB_KEY, "api": SB_URL + "/functions/v1/free-offer", "pid": pid}
+    return ('<link rel="stylesheet" href="assets/offer.css">',
+            '<script>window.FREE_OFFER=' + json.dumps(cfg, separators=(",", ":")) + ';</script>\n<script src="assets/offer.js" defer></script>')
+
+def offer_dialog():
+    if not OFFER_ON:
+        return ""
+    return f'''<dialog class="fo-dlg" id="foDlg" data-offer aria-labelledby="foTitle">
+  <form class="fo-box" id="foForm" novalidate>
+    <button type="button" class="fo-x" data-fo-close aria-label="{e(t("offer.close"))}" data-i18n-aria="offer.close">{icon("x")}</button>
+    <h2 id="foTitle" data-i18n="offer.dlg.title">{e(t("offer.dlg.title"))}</h2>
+    <p class="fo-name" id="foName"></p>
+    <div id="foAsk">
+      <p class="fo-lead" data-i18n="offer.dlg.lead">{e(t("offer.dlg.lead"))}</p>
+      <label for="foEmail" data-i18n="offer.email">{e(t("offer.email"))}</label>
+      <input id="foEmail" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" maxlength="160" required>
+      <input class="fo-hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="fo-check"><input id="foConsent" type="checkbox"><span data-i18n="offer.consent">{e(t("offer.consent"))}</span></label>
+      <p class="fo-small"><a href="privacy.html" target="_blank" rel="noopener" data-i18n="offer.privacy">{e(t("offer.privacy"))}</a></p>
+      <p class="fo-msg" id="foMsg" role="alert" hidden></p>
+      <button type="submit" class="btn btn-buy btn-lg" id="foGo"><span data-i18n="offer.submit">{e(t("offer.submit"))}</span></button>
+    </div>
+    <div id="foOk" hidden>
+      <p class="fo-lead" data-i18n="offer.ok.title">{e(t("offer.ok.title"))}</p>
+      <a class="btn btn-dl btn-lg" id="foLink" href="#">{icon("download")}<span data-i18n="offer.ok.btn">{e(t("offer.ok.btn"))}</span></a>
+      <p class="fo-small" data-i18n="offer.ok.hint">{e(t("offer.ok.hint"))}</p>
+      <a class="btn btn-demo" id="foRev" href="#reviews"><span data-i18n="offer.ok.review">{e(t("offer.ok.review"))}</span></a>
+    </div>
+  </form>
+</dialog>'''
+
+def reviews_section():
+    """Approved reviews (loaded by offer.js) and, during the offer, the form to write one. Hidden until there is something to show."""
+    form = ""
+    if OFFER_ON:
+        stars = "".join(f'<label><input type="radio" name="rating" value="{n}"><span aria-hidden="true">★</span><span class="sr">{n}</span></label>' for n in range(1, 6))
+        form = f'''<form class="rv-form" id="rvForm" data-offer novalidate>
+      <h2 class="pp-h2" data-i18n="rev.form.title">{e(t("rev.form.title"))}</h2>
+      <label for="rvName" data-i18n="rev.name">{e(t("rev.name"))}</label>
+      <input id="rvName" name="author" type="text" maxlength="60" autocomplete="nickname">
+      <fieldset class="rv-rate"><legend data-i18n="rev.rating">{e(t("rev.rating"))}</legend><div class="rv-stars" id="rvStars">{stars}</div></fieldset>
+      <label for="rvBody" data-i18n="rev.body">{e(t("rev.body"))}</label>
+      <textarea id="rvBody" name="body" rows="4" maxlength="1000"></textarea>
+      <input class="fo-hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="fo-small" data-i18n="rev.note">{e(t("rev.note"))}</p>
+      <p class="fo-msg" id="rvMsg" role="status" hidden></p>
+      <button type="submit" class="btn btn-buy btn-lg" id="rvGo"><span data-i18n="rev.submit">{e(t("rev.submit"))}</span></button>
+    </form>'''
+    return (f'<section class="sec rv-sec" id="reviews"{"" if OFFER_ON else " hidden"}><div class="wrap narrow">'
+            f'<div class="rv-head" id="rvHead" hidden><h2 class="pp-h2" data-i18n="rev.title">{e(t("rev.title"))}</h2></div>'
+            f'<ul class="rv-list" id="rvList"></ul>{form}</div></section>')
+
 # Product videos (vertical 9:16 mp4 + poster jpg in src/static/assets/video/). slug -> file name.
 VIDEOS = {
     "free-dish-cost": "free-dish-cost",                 # «حاسبة تكلفة الطبق المجانية»
@@ -100,6 +182,8 @@ def card(p, i):
     soon, dl, buy_url, buy_via = b2ai.commerce(p, buy_link)
     if soon:
         tags += f'<span class="tag tag-soon">{tx("card.soon")}</span>'
+    if free_ok(p):
+        tags += f'<span class="tag tag-free" data-offer>{tx("offer.tag")}</span>'
     pr = price(p["price"])
     own = False  # عرض فقط: لا دفع داخل الموقع، البيع عبر روابط المتاجر (Payhip / Etsy / Gumroad / SIKKA)
     alt_etsy = p.get('etsy') if p.get('etsy') and buy_via != "Etsy" and not soon and not dl and not own else ''
@@ -148,6 +232,7 @@ def card(p, i):
         {cart_btn}{video_btn}{try_btn}{action}
       </div>
     </div>
+    {offer_block(p)}
 {alt}
   </div>
 </article>'''
@@ -323,6 +408,7 @@ PV_DLG = (f'''<dialog class="pv-dlg" id="pvDlg" aria-labelledby="pvDlgTitle">
   </div>
 </dialog>''' if PV_ITEMS else "")
 PV_JS = '<script src="assets/video.js" defer></script>\n' if PV_ITEMS else ""
+OFFER_IDX = offer_head() if OFFER_ON else ("", "")
 
 doc = f'''<!doctype html>
 <html lang="ar" dir="rtl">
@@ -349,6 +435,7 @@ doc = f'''<!doctype html>
 <link rel="stylesheet" href="assets/demo.css">
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/services.css">
+{OFFER_IDX[0]}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script data-goatcounter="https://sadeekshop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -552,6 +639,8 @@ doc = f'''<!doctype html>
 <script src="assets/demo.js" defer></script>
 <script src="assets/fx.js" defer></script>
 <script src="assets/track.js" defer></script>
+{OFFER_IDX[1]}
+{offer_dialog()}
 {PV_DLG}
 {PV_JS}</body>
 </html>
@@ -803,6 +892,7 @@ PRIVACY_SECS = [
     ("legal.privacy.s5.t", "legal.privacy.s5.d"),
     ("legal.privacy.s6.t", "legal.privacy.s6.d"),
     ("legal.privacy.s7.t", "legal.privacy.s7.d"),
+    ("legal.privacy.s9.t", "legal.privacy.s9.d"),
     ("legal.privacy.s8.t", "legal.privacy.s8.d"),
 ]
 TERMS_SECS = [
@@ -880,6 +970,8 @@ def product_doc(p):
         try_btn = f'<a class="btn btn-demo" href="{e(th)}" data-demo=\'{json.dumps(df, ensure_ascii=False)}\' target="_blank" rel="noopener">{tx("card.try")}</a>'
     langs = "".join(f'<li class="lg lg-{l}">{tx("lang."+l)}</li>' for l in p["langs"])
     tags = "".join(f'<span class="tag tag-{g}">{tx("tag."+g)}</span>' for g in p["tags"])
+    if free_ok(p):
+        tags += f'<span class="tag tag-free" data-offer>{tx("offer.tag")}</span>'
     shots = []
     for n, (cen, car, cfi) in enumerate(p["demo"], 1):
         if not os.path.exists(os.path.join(OUT, "assets", "demo", f"{pid}-{n}.webp")):
@@ -916,6 +1008,7 @@ def product_doc(p):
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/services.css">
+{offer_head(pid)[0]}
 <script type="application/ld+json">{ld}</script>
 <script data-goatcounter="https://sadeekshop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -936,17 +1029,21 @@ def product_doc(p):
       <div class="pp-row">{tx("pp.langs","b")}<ul class="langs">{langs}</ul></div>
       <div class="pp-row">{tx("pp.price","b")}<div class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div></div>
       <div class="actions pp-actions">{try_btn}{action}</div>
+      {offer_block(p)}
       {('<div class="stores-alt">'+tx("card.also","span","also")+" ".join(others)+'</div>') if others else ''}
       <p class="pp-custom">{tx("pp.customq")} <a href="custom-template.html">{tx("pp.customa")}</a></p>
     </div>
   </div>
 </section>
 {shots_html}
+{reviews_section()}
 <section class="sec"><div class="wrap"><h2 class="pp-h2">{tx("pp.more")}</h2><div class="pp-rels">{rel_html}</div></div></section>
 </main>
 {FOOT}
+{offer_dialog()}
 <script>window.I18N={json.dumps(T, ensure_ascii=False, separators=(",",":")).replace("</","<\\/")};</script>
 <script src="assets/app.js" defer></script>
+{offer_head(pid)[1]}
 </body>
 </html>
 """

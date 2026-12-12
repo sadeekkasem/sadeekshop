@@ -92,6 +92,7 @@ code.u{display:block;direction:ltr;text-align:left;background:var(--bg);border:1
     <button id="tabS">📊 الإحصاءات</button>
     <button id="tabSales">💰 المبيعات</button>
     <button id="tabA">🔔 التنبيهات</button>
+    <button id="tabR">💬 الآراء</button>
     <button id="tabO">الطلبات القديمة</button>
     <a class="btn" href="accounting.html" style="text-decoration:none">📒 المحاسبة</a>
   </div>
@@ -146,6 +147,24 @@ code.u{display:block;direction:ltr;text-align:left;background:var(--bg);border:1
         <p class="row-act" style="margin-top:12px"><button class="pri" type="submit" id="aSave">حفظ</button><button type="button" id="aTest">أرسل رسالة تجريبية الآن</button></p>
         <p class="muted" id="aLast"></p>
       </form>
+    </div>
+  </div>
+
+  <div id="paneR" hidden>
+    <div class="card">
+      <h2>آراء بانتظار موافقتك <span class="tag warn" id="rPendN">0</span></h2>
+      <p class="muted">لا يظهر أي رأي على الموقع إلا بعد أن تضغط «اعتماد».</p>
+      <div id="rPend"></div><p class="muted" id="rPendEmpty" hidden>لا توجد آراء جديدة.</p>
+    </div>
+    <div class="card">
+      <h2>آراء معتمدة (ظاهرة على الموقع) <span class="tag" id="rAppN">0</span></h2>
+      <div id="rApp"></div><p class="muted" id="rAppEmpty" hidden>لا توجد آراء معتمدة بعد.</p>
+    </div>
+    <div class="card tw">
+      <h2>بريد من حمّلوا قالباً مجاناً <span class="tag" id="rLeadN">0</span></h2>
+      <p class="row-act"><button type="button" id="rCopy">نسخ كل البريد (مرة لكل شخص)</button></p>
+      <table><thead><tr><th>التاريخ</th><th>البريد</th><th>القالب</th></tr></thead><tbody id="rLeads"></tbody></table>
+      <p class="muted" id="rLeadEmpty" hidden>لا توجد تحميلات بعد.</p>
     </div>
   </div>
 
@@ -343,13 +362,14 @@ $("publish").addEventListener("click",async function(){
 $("logout").addEventListener("click",async function(){await sb.auth.signOut();products=[];show(false);});
 
 /* ---------- tabs ---------- */
-var PANES={P:"paneP",S:"paneS",Sales:"paneSales",A:"paneA",O:"paneO"};
+var PANES={P:"paneP",S:"paneS",Sales:"paneSales",A:"paneA",R:"paneR",O:"paneO"};
 function tab(k){Object.keys(PANES).forEach(function(x){$(PANES[x]).hidden=x!==k;$("tab"+x).className=x===k?"on":"";});}
 $("tabP").addEventListener("click",function(){tab("P");});
 $("tabO").addEventListener("click",function(){tab("O");loadOrders();});
 $("tabS").addEventListener("click",function(){tab("S");loadStats();});
 $("tabSales").addEventListener("click",function(){tab("Sales");loadSales();});
 $("tabA").addEventListener("click",function(){tab("A");loadAlerts();});
+$("tabR").addEventListener("click",function(){tab("R");loadReviews();});
 
 /* ---------- products ---------- */
 async function refresh(){await loadProducts();await loadOrders();}
@@ -500,6 +520,46 @@ async function loadOrders(){
     b.appendChild(tr);
   });
 }
+
+/* ---------- reviews and free-offer emails ---------- */
+function stars(n){return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);}
+function reviewRow(r,pending){
+  var acts=[];
+  if(pending){acts.push(el("button",{class:"pri",text:"اعتماد",onclick:function(){setReview(r,"approved");}}));acts.push(el("button",{text:"رفض",onclick:function(){setReview(r,"rejected");}}));}
+  else acts.push(el("button",{text:"إخفاء",onclick:function(){setReview(r,"rejected");}}));
+  acts.push(el("button",{class:"bad",text:"حذف",onclick:function(){delReview(r);}}));
+  return el("div",{class:"card",style:"margin:0 0 10px"},[
+    el("div",{class:"bar",style:"margin:0 0 6px"},[el("b",{text:(r.author||"")+" — "+stars(r.rating)}),el("span",{class:"muted",text:pname(r.product_slug)+" · "+new Date(r.created_at).toLocaleDateString("ar")})]),
+    el("p",{text:r.body,style:"margin:0 0 8px;white-space:pre-line"}),el("div",{class:"row-act"},acts)]);
+}
+async function loadReviews(){
+  await names();
+  var r=await sb.from("reviews").select("*").order("created_at",{ascending:false}).limit(500);
+  if(r.error){toast(/reviews/.test(r.error.message||"")?"جدول الآراء غير مفعّل بعد في قاعدة البيانات.":explain(r.error),true);return;}
+  var pend=r.data.filter(function(x){return x.status==="pending";}),app=r.data.filter(function(x){return x.status==="approved";});
+  var a=$("rPend"),b=$("rApp");a.textContent="";b.textContent="";
+  pend.forEach(function(x){a.appendChild(reviewRow(x,true));});app.forEach(function(x){b.appendChild(reviewRow(x,false));});
+  $("rPendN").textContent=pend.length;$("rAppN").textContent=app.length;$("rPendEmpty").hidden=pend.length>0;$("rAppEmpty").hidden=app.length>0;
+  var l=await sb.from("free_offer_leads").select("*").order("created_at",{ascending:false}).limit(2000);
+  if(l.error){toast(explain(l.error),true);return;}
+  var t=$("rLeads");t.textContent="";
+  l.data.forEach(function(x){t.appendChild(el("tr",{},[el("td",{text:new Date(x.created_at).toLocaleString("ar")}),el("td",{text:x.email,dir:"ltr"}),el("td",{text:pname(x.product_slug)})]));});
+  $("rLeadN").textContent=l.data.length;$("rLeadEmpty").hidden=l.data.length>0;LEADS=l.data;
+}
+var LEADS=[];
+async function setReview(r,status){
+  var u=await sb.from("reviews").update({status:status,reviewed_at:new Date().toISOString()}).eq("id",r.id);
+  if(u.error){toast(explain(u.error),true);return;}toast(status==="approved"?"تم اعتماد الرأي. يظهر الآن على الموقع.":"تم إخفاء الرأي");loadReviews();
+}
+async function delReview(r){
+  if(!confirm("حذف هذا الرأي نهائياً؟"))return;
+  var d=await sb.from("reviews").delete().eq("id",r.id);
+  if(d.error){toast(explain(d.error),true);return;}toast("تم الحذف");loadReviews();
+}
+$("rCopy").addEventListener("click",async function(){
+  var u=Array.from(new Set(LEADS.map(function(x){return x.email;}))).join(", ");
+  try{await navigator.clipboard.writeText(u);toast("تم نسخ "+u.split(", ").filter(Boolean).length+" بريداً");}catch(e){toast("تعذّر النسخ. انسخ من الجدول يدوياً.",true);}
+});
 
 /* ---------- statistics ---------- */
 var NAMES=null,SALES=[];
