@@ -18,3 +18,7 @@ Preview of every template with a button (screenshots only): `FREE_OFFER_PREVIEW_
 - Build time: `held(p)` in src/build.py (same rule as the free button: the template has an uploaded file). After 10 Jan 2027 (Finland) or with `FREE_OFFER=0` the hourly build renders the buttons as before. Nothing to change by hand.
 - Browser safety net: held links keep their address in `data-hold-href`; offer.js gives them back after the end date on a cached page. Article and tool pages simply have no buy button during the offer and get it back on the next hourly build.
 - Tests: tests/offer_buy_hold_test.py (build level, offer on / FREE_OFFER=0 / after the end) and tests/offer_ui_test.py (browser, before and after the end).
+
+## Price hidden during the offer (sadeek, Dec 12 2026)
+- The price next to the free button is hidden for the 21 templates while the offer is on: card price, product-page price row (label included). Held with data-hold like the buy buttons; offer.js shows it again after the end date. Article and tool pages have no offer script, so their price is left out at build time and comes back with the hourly build after the end.
+- FREE_OFFER=0 or after 10 Jan 2027: prices are shown as before. The 4 excluded packs keep their price.

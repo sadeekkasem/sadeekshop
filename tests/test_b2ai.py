@@ -97,14 +97,14 @@ vis = []
 for attrs, body in articles:
     pid_m = re.search(r'data-pid="([^"]+)"', attrs)
     name_m = re.search(r'<h3 class="card-title"[^>]*>(.*?)</h3>', body, re.S)
-    price_m = re.search(r'<div class="price"><bdi[^>]*>([^<]+)</bdi>', body)
+    price_m = re.search(r'<div class="price"( data-hold)?><bdi[^>]*>([^<]+)</bdi>', body)
     soon = bool(re.search(r'class="btn btn-soon"|tag-soon', body))
     buy = re.search(r'<a class="btn btn-buy" href="([^"]+)"', body)
     dl = re.search(r'<a class="btn btn-dl" href="([^"]+)"', body)
     vis.append({
         "id": pid_m.group(1) if pid_m else None,
         "name": html.unescape(re.sub(r"<[^>]+>", "", name_m.group(1)).strip()) if name_m else None,
-        "price": (price_m.group(1).strip() if price_m else None),
+        "price": (price_m.group(2).strip() if price_m else None),
         "soon": soon,
         "buy": buy.group(1) if buy else None,
         "dl": dl.group(1) if dl else None,

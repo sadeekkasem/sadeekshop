@@ -241,7 +241,7 @@ def card(p, i):
     <h3 class="card-title"><a href="{page_of(pid)}" data-i18n="p.{pid}.name">{e(t(f"p.{pid}.name"))}</a></h3>
     <p class="card-text" data-i18n="p.{pid}.ben">{e(t(f"p.{pid}.ben"))}</p>
     <div class="card-foot">
-      <div class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div>
+      <div class="price"{' data-hold' if held(p) else ''}><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div>
       <div class="actions">
         {cart_btn}{video_btn}{try_btn}{action}
       </div>
@@ -1044,7 +1044,7 @@ def product_doc(p):
       <h1 data-i18n="{name_k}">{e(t(name_k))}</h1>
       <p class="lead" data-i18n="{ben_k}">{e(t(ben_k))}</p>
       <div class="pp-row">{tx("pp.langs","b")}<ul class="langs">{langs}</ul></div>
-      <div class="pp-row">{tx("pp.price","b")}<div class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div></div>
+      <div class="pp-row"{' data-hold' if held(p) else ''}>{tx("pp.price","b")}<div class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div></div>
       <div class="actions pp-actions">{try_btn}{action}</div>
       {offer_block(p)}
       {('<div class="stores-alt"'+(' data-hold' if held(p) else '')+'>'+tx("card.also","span","also")+" ".join(others)+'</div>') if others else ''}
@@ -1140,7 +1140,7 @@ def article_doc(a):
     <div class="art-cta-k">{tx("art.cta")}</div>
     <h3><a href="{page_of(pid)}" data-i18n="{name_k}">{e(t(name_k))}</a></h3>
     <p data-i18n="{ben_k}">{e(t(ben_k))}</p>
-    <div class="actions pp-actions"><span class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></span>{try_btn}{buy_btn}</div>
+    <div class="actions pp-actions"><span class="price">{'' if held(p) else f"<bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi>"}</span>{try_btn}{buy_btn}</div>
   </div>
 </aside>"""
     others = "".join(f'<li><a href="article-{o["slug"]}.html">{e(o["title"])}</a></li>' for o in ARTICLES if o["slug"] != a["slug"])
@@ -1203,7 +1203,7 @@ def product_cta(p, kicker):
     <div class="art-cta-k">{e(kicker)}</div>
     <h3><a href="{page_of(pid)}" data-i18n="{name_k}">{e(t(name_k))}</a></h3>
     <p data-i18n="{ben_k}">{e(t(ben_k))}</p>
-    <div class="actions pp-actions"><span class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></span>{try_btn}{buy_btn}</div>
+    <div class="actions pp-actions"><span class="price">{'' if held(p) else f"<bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi>"}</span>{try_btn}{buy_btn}</div>
   </div>
 </aside>"""
 
@@ -1408,7 +1408,7 @@ def _need_cta(p):
   <div>
     <h3><a href="{page_of(pid)}" data-i18n="{name_k}">{e(t(name_k))}</a></h3>
     <p data-i18n="{ben_k}">{e(t(ben_k))}</p>
-    <div class="actions pp-actions"><span class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></span><a class="btn btn-demo" href="{page_of(pid)}">{tx("card.details")}</a>{act}</div>
+    <div class="actions pp-actions"><span class="price">{'' if held(p) else f"<bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi>"}</span><a class="btn btn-demo" href="{page_of(pid)}">{tx("card.details")}</a>{act}</div>
   </div>
 </aside>"""
 
