@@ -2,13 +2,14 @@
 // Tests the free-offer edge function with a fake Supabase (no network): date gate, input checks, lead saved once, signed link.
 Deno.env.set("SUPABASE_URL", "https://x.supabase.co");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "sb_secret_test");
+Deno.env.set("SUPABASE_ANON_KEY", "sb_publishable_test");
 const { handle } = await import("../supabase/functions/free-offer/handler.ts");
 
 const END = Date.parse("2027-01-10T22:00:00Z");
-const calls: { url: string; method: string; body?: string }[] = [];
+const calls: { url: string; method: string; body?: string; headers?: HeadersInit }[] = [];
 let leadCount = 0, product: { slug: string; file_path: string | null } | null = { slug: "invoice-pro", file_path: "invoice-pro/v4-Invoice_Pro.zip" };
 globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
-  calls.push({ url: String(url), method: init.method || "GET", body: init.body as string });
+  calls.push({ url: String(url), method: init.method || "GET", body: init.body as string, headers: init.headers });
   const u = String(url);
   if (u.includes("/rest/v1/free_offer_leads?created_at")) return new Response(JSON.stringify(Array(leadCount).fill({ id: "x" })), { status: 200 });
   if (u.includes("/rest/v1/products?")) return new Response(JSON.stringify(product ? [product] : []), { status: 200 });
@@ -32,6 +33,9 @@ Deno.test("works before the end: saves the lead (lower-cased) and returns a shor
   eq(JSON.parse(ins.body!).email, "ali@example.com", "email");
   eq(r.headers.get("access-control-allow-origin"), "https://www.skillpostapp.com", "cors");
   eq(r.headers.get("cache-control"), "no-store", "no-store");
+  const hdr = (c: { headers?: HeadersInit }) => (c.headers || {}) as Record<string, string>;
+  eq(hdr(calls.find((c) => c.url.includes("/rest/v1/products?"))!).apikey, "sb_publishable_test", "products read with the public key");
+  eq(hdr(ins).apikey, "sb_secret_test", "lead saved with the service key");
 });
 Deno.test("closed exactly at the end time, and no database call is made", async () => {
   reset();

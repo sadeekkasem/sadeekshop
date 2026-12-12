@@ -8,6 +8,8 @@
 
 const SB = Deno.env.get("SUPABASE_URL") || "";
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+// products is read with the public key (the site build reads it the same way): the service role has no grant on that table in this project, so nothing extra is opened.
+const ANON = Deno.env.get("SUPABASE_ANON_KEY") || SR;
 const BUCKET = "paid-files";
 const DEFAULT_END = "2027-01-10T22:00:00Z";
 const ORIGINS = ["https://www.skillpostapp.com", "https://skillpostapp.com", "https://sadeekkasem.github.io"];
@@ -30,9 +32,9 @@ function cors(req: Request): Record<string, string> {
 function json(req: Request, status: number, obj: unknown) {
   return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...cors(req) } });
 }
-async function rest(path: string, init: RequestInit = {}) {
-  const h: Record<string, string> = { apikey: SR, "content-type": "application/json", ...((init.headers as Record<string, string>) || {}) };
-  if (!SR.startsWith("sb_")) h.authorization = "Bearer " + SR;
+async function rest(path: string, init: RequestInit = {}, key = SR) {
+  const h: Record<string, string> = { apikey: key, "content-type": "application/json", ...((init.headers as Record<string, string>) || {}) };
+  if (!key.startsWith("sb_")) h.authorization = "Bearer " + key;
   const r = await fetch(`${SB}/rest/v1/${path}`, { ...init, headers: h });
   const t = await r.text();
   if (!r.ok) throw new Error(`db ${r.status}: ${t.slice(0, 200)}`);
@@ -67,7 +69,7 @@ export async function handle(req: Request, now: number = Date.now()): Promise<Re
     const since = new Date(now - 3600_000).toISOString();
     const recent = await rest(`free_offer_leads?created_at=gte.${encodeURIComponent(since)}&select=id&limit=${HOURLY_LIMIT + 1}`);
     if (recent.length > HOURLY_LIMIT) return json(req, 429, { error: "busy" });
-    const p = (await rest(`products?slug=eq.${slug}&active=eq.true&select=slug,file_path`))?.[0];
+    const p = (await rest(`products?slug=eq.${slug}&active=eq.true&select=slug,file_path`, {}, ANON))?.[0];
     if (!p || !p.file_path) return json(req, 404, { error: "no_file" });
     await rest("free_offer_leads?on_conflict=email,product_slug", {
       method: "POST",
@@ -75,7 +77,8 @@ export async function handle(req: Request, now: number = Date.now()): Promise<Re
       body: JSON.stringify({ email, product_slug: slug, lang }),
     });
     return json(req, 200, { url: await signedUrl(p.file_path) });
-  } catch (_e) {
+  } catch (e) {
+    console.error("free-offer failed:", String((e as Error)?.message || e).slice(0, 300)); // no email or key in this text
     return json(req, 500, { error: "server" });
   }
 }
