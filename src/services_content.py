@@ -215,8 +215,8 @@ NEED_PAGES = [
 
 # ---- SIKKA only: every sale goes through the SIKKA store (owner's decision 10.12.2026) ----
 S.update({
- "products.sub": _d("الشراء عبر متجري في SIKKA. كل بطاقة توضح لغات القالب.", "Buy from my SIKKA store. Each card shows the languages included.",
-                    "Osta SIKKA-kaupastani. Jokaisessa kortissa näkyvät pohjan kielet."),
+ "products.sub": _d("كل بطاقة توضح لغات القالب.", "Each card shows the languages included.",
+                    "Jokaisessa kortissa näkyvät pohjan kielet."),
  "hero.stores": _d("متوفرة في", "Available on", "Saatavilla:"),
  "how.1d": _d("اختر القالب وادفع بأمان عبر متجر SIKKA.", "Pick a template and pay securely in the SIKKA store.", "Valitse pohja ja maksa turvallisesti SIKKA-kaupassa."),
  "faq.1a": _d("هذه منتجات رقمية. بعد الدفع في متجر SIKKA تحصل على الملف من المتجر نفسه. لا يتم شحن أي شيء.",
@@ -236,3 +236,6 @@ S.update({
                        "Ostot tehdään SIKKA-kaupassani. Tämä sivusto ei vastaanota maksuja eikä käsittele korttitietoja. Maksun jälkeen saat digitaalisen tiedoston suoraan kaupasta."),
 })
 SIKKA_ONLY = True
+# SIKKA sales stopped (owner's decision 12.12.2026, 20:05 Helsinki): no visible link to sikka.me anywhere on the site.
+# Product data (the sikka links in products.json / the control panel) is kept. Set to False to bring the SIKKA links back.
+SIKKA_SALES_OFF = True

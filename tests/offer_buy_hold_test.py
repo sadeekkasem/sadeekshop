@@ -43,15 +43,15 @@ for pid in sorted(set(free_ids)):
     check('<div class="pp-row" data-hold>' in ph, f"{pid}: product page price row is hidden during the offer")
 for ex in ("american-journal", "masarifi", "kirjanpito-n8n", "daily-autopost"):
     c = card_html(on, ex)
-    if c and "btn-soon" not in c: check(STORE.search(c) is not None, f"{ex}: not in the offer, keeps its buy link")
+    if c: check(STORE.search(c) is None, f"{ex}: SIKKA sales stopped (12.12.2026), no buy link")
     if c: check(re.search(r'<div class="price">', c) is not None, f"{ex}: not in the offer, keeps its price")
 for name, site in (("FREE_OFFER=0", off), ("after the end date", after)):
     idx = (site / "index.html").read_text(encoding="utf-8")
     check("data-hold" not in idx and "data-free-open" not in idx, f"{name}: nothing held, no free button in the page")
     ok = sum(1 for pid in set(free_ids) if STORE.search(card_html(site, pid)) and "btn-buy" in card_html(site, pid))
-    check(ok >= 15, f"{name}: buy buttons are back on the cards ({ok}/21 have store links)")
+    check(ok == 0, f"{name}: SIKKA sales stopped, buy buttons do not come back on the cards ({ok}/21 have store links)")
     for pid in sorted(set(free_ids))[:3]:
-        check(STORE.search(pp_actions(site, pid)) is not None, f"{name}: {pid} product page has its buy link")
+        check(STORE.search(pp_actions(site, pid)) is None, f"{name}: {pid} product page has no SIKKA buy link")
     check("data-hold" not in idx and all(re.search(r'<div class="price">', card_html(site, pid)) for pid in set(free_ids)), f"{name}: card prices are shown again")
     check(all('<div class="pp-row">' in (site / f"product-{pid}.html").read_text(encoding="utf-8") and "€" in (site / f"product-{pid}.html").read_text(encoding="utf-8") for pid in set(free_ids)), f"{name}: product page prices are shown again")
 print(f"passed {passed}, failed {len(errors)}")

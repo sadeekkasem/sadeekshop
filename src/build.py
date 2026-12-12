@@ -17,6 +17,12 @@ if SC.SIKKA_ONLY:
         _p["primary"] = "sikka"
         if not _p.get("sikka") and not _p.get("download"):
             _p["status"] = "soon"
+SIKKA_OFF = bool(getattr(SC, "SIKKA_SALES_OFF", False))
+if SIKKA_OFF:
+    SIKKA_SHOP = ""  # no SIKKA store link in the hero, the footer, JSON-LD sameAs, llms.txt or the assistant
+    for _p in PRODUCTS:
+        _p["_sikka_saved"] = _p.get("sikka", "")
+        _p["sikka"] = ""  # in memory only: products.json and the control panel keep their SIKKA links
 import catalog
 import b2ai
 catalog.prepare_assets(OUT)
@@ -92,7 +98,7 @@ OFFER_ON = _offer_on()
 def free_ok(p):
     if not OFFER_ON or p.get("status") == "soon" or p.get("download") or p.get("id") in FO.EXCLUDE:
         return False
-    return bool(p.get("site")) or (os.environ.get("FREE_OFFER_PREVIEW_ALL") == "1" and bool(p.get("sikka")))
+    return bool(p.get("site")) or (os.environ.get("FREE_OFFER_PREVIEW_ALL") == "1" and bool(p.get("sikka") or p.get("_sikka_saved")))
 
 def offer_block(p):
     if not free_ok(p):
@@ -396,7 +402,7 @@ FOOT = f'''<footer class="foot">
   <div class="wrap foot-in">
     <div class="brand"><img src="assets/icon-72.png" width="28" height="28" alt="" loading="lazy"><span>SkillPost<b>App</b></span></div>
     <p data-i18n="footer.tagline">{e(t("footer.tagline"))}</p>
-    <p class="foot-links"><a href="{SIKKA_SHOP}" target="_blank" rel="noopener">SIKKA</a> · <a class="yt" href="https://www.youtube.com/@SadeekShopExcel" target="_blank" rel="noopener"><svg class="yt-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg> <span data-i18n="footer.youtube">{e(t("footer.youtube"))}</span></a> · <a href="mailto:{EMAIL}"><bdi>{EMAIL}</bdi></a> · <a href="about.html" data-i18n="footer.about">{e(t("footer.about"))}</a> · <a href="privacy.html" data-i18n="footer.privacy">{e(t("footer.privacy"))}</a> · <a href="terms.html" data-i18n="footer.terms">{e(t("footer.terms"))}</a></p>
+    <p class="foot-links">{"" if SIKKA_OFF else f'<a href="{SIKKA_SHOP}" target="_blank" rel="noopener">SIKKA</a> · '}<a class="yt" href="https://www.youtube.com/@SadeekShopExcel" target="_blank" rel="noopener"><svg class="yt-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg> <span data-i18n="footer.youtube">{e(t("footer.youtube"))}</span></a> · <a href="mailto:{EMAIL}"><bdi>{EMAIL}</bdi></a> · <a href="about.html" data-i18n="footer.about">{e(t("footer.about"))}</a> · <a href="privacy.html" data-i18n="footer.privacy">{e(t("footer.privacy"))}</a> · <a href="terms.html" data-i18n="footer.terms">{e(t("footer.terms"))}</a></p>
     <p class="tm"><span data-i18n="footer.tm">{e(t("footer.tm"))}</span><br>© 2026 SkillPostApp</p>
   </div>
 </footer>'''
@@ -480,7 +486,7 @@ doc = f'''<!doctype html>
         <li>{tx("stat.from")}<b><bdi data-price='{json.dumps(price(minp))}'>{price(minp)[L]}</bdi></b></li>
         <li><b>{icon("check","ic sm")}</b>{tx("stat.nomacro")}</li>
       </ul>
-      <p class="stores">{tx("hero.stores")} <a href="{SIKKA_SHOP}" target="_blank" rel="noopener">SIKKA</a></p>
+      {"" if SIKKA_OFF else f'<p class="stores">{tx("hero.stores")} <a href="{SIKKA_SHOP}" target="_blank" rel="noopener">SIKKA</a></p>'}
     </div>
     <div class="hero-art" role="img" aria-label="{e(t("hero.alt"))}" data-i18n-aria="hero.alt">
       <img class="shot s1" src="assets/img/finnish-bookkeeping-vat-800.webp" width="800" height="600" alt="">
@@ -773,8 +779,9 @@ def _norm(u):
 LINKS = {}
 for _p in PRODUCTS:
     for _k in ("payhip", "etsy", "sikka", "gumroad", "store_url"):
-        if _p.get(_k) and _norm(_p[_k]):
-            LINKS[_norm(_p[_k])] = _p["id"]
+        _u = _p.get(_k) or (_p.get("_sikka_saved", "") if _k == "sikka" else "")
+        if _u and _norm(_u):
+            LINKS[_norm(_u)] = _p["id"]
 open(f"{OUT}/assets/links.json", "w", encoding="utf-8").write(json.dumps(LINKS, ensure_ascii=False, separators=(",", ":")))
 NAMES = {_p["id"]: (_p["name"].get("ar") or _p["name"].get("en") or _p["id"]) for _p in PRODUCTS}
 open(f"{OUT}/assets/names.json", "w", encoding="utf-8").write(json.dumps(NAMES, ensure_ascii=False, separators=(",", ":")))

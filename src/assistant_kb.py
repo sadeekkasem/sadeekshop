@@ -131,7 +131,8 @@ def build(out, PRODUCTS, T, FREE, EMAIL, PAYHIP_STORE, ETSY_SHOP, SIKKA_SHOP):
         "custom": {"url": "custom-template.html", "title": T.get("req.title"), "lead": T.get("req.lead"),
                    "reply": T.get("req.how.2d")},
         "shipops": _shipops(out),
-        "learned": _learned() + _sheet_answers(),
+        "learned": [dict(x, links=[l for l in x.get("links", []) if "sikka." not in l["h"].lower()]) if not SIKKA_SHOP else x
+                    for x in _learned()] + _sheet_answers(),  # no SIKKA store link while SIKKA sales are stopped
         "qurl": QUESTIONS_URL,
     }
     data = json.dumps(kb, ensure_ascii=False, separators=(",", ":"))
