@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import json, html, os, sys
+import json, html, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 # usage: python src/build.py <output folder>   (default: _site next to src)
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_site"))
@@ -85,7 +85,8 @@ def _offer_on():
         return False
     from datetime import datetime
     from zoneinfo import ZoneInfo
-    return FO.is_on(datetime.now(ZoneInfo("Europe/Helsinki")).date().isoformat())
+    # FREE_OFFER_TODAY=2027-01-11 pretends today is that day (tests only: proves the build gives the buy buttons back after the end)
+    return FO.is_on(os.environ.get("FREE_OFFER_TODAY") or datetime.now(ZoneInfo("Europe/Helsinki")).date().isoformat())
 OFFER_ON = _offer_on()
 
 def free_ok(p):
@@ -98,6 +99,16 @@ def offer_block(p):
         return ""
     return (f'<div class="offer" data-offer><button type="button" class="btn btn-free" data-free-open="{e(p["id"])}">'
             f'{icon("download")}{tx("offer.btn")}</button><p class="offer-note">{tx("offer.note")}</p></div>')
+
+def held(p):
+    """During the offer the buy buttons of a template that has the free download are held back (sadeek, Dec 12 2026): hidden, no link, not clickable.
+    Built this way only while the offer is on (FREE_OFFER=0 or after 10 Jan 2027 the build renders them as usual)."""
+    return free_ok(p)
+
+def hold(html):
+    """Turn every link in html into a held one: href moves to data-hold-href, element is hidden and not focusable.
+    offer.js puts the links back by itself after the end date (safety net for a cached page; the hourly rebuild does the same)."""
+    return re.sub(r'(<a\b[^>]*?) href="([^"]*)"', lambda m: m.group(1) + ' data-hold aria-disabled="true" tabindex="-1" data-hold-href="' + m.group(2) + '"', html)
 
 def offer_head(pid=""):
     """(stylesheet, settings + script). Product pages always get them: approved reviews stay visible after the offer ends."""
@@ -190,6 +201,8 @@ def card(p, i):
     alt = (f'''    <div class="stores-alt">{tx("card.also","span","also")}
       {('<a class="store store-etsy" href="'+e(p['etsy'])+'" target="_blank" rel="noopener">Etsy</a>') if alt_etsy else ''}{('<a class="store store-gum" href="'+e(p['gumroad'])+'" target="_blank" rel="noopener">Gumroad</a>') if gum_ok else ''}{('<a class="store store-sikka" href="'+e(p['sikka'])+'" target="_blank" rel="noopener">'+tx("card.sikka")+'</a>') if show_sikka else ''}
     </div>''') if (alt_etsy or gum_ok or show_sikka) else ''
+    if alt and held(p):
+        alt = hold(alt).replace('<div class="stores-alt">', '<div class="stores-alt" data-hold>', 1)
     lazy = 'loading="lazy" decoding="async"' if i > 2 else 'decoding="async"'
     media_img = f'<img src="assets/img/{pid}-480.webp" srcset="assets/img/{pid}-480.webp 480w, assets/img/{pid}-800.webp 800w" sizes="(max-width:640px) 92vw, (max-width:1024px) 46vw, {"560px" if pid in WIDE else "380px"}" width="800" height="600" {lazy} alt="{e(t(f"p.{pid}.name"))}" data-alt-key="p.{pid}.name">'
     tags_html = ('<div class="tags">'+tags+'</div>') if tags else ''
@@ -199,6 +212,9 @@ def card(p, i):
     elif soon or not buy_url:
         media = f'<div class="card-media">\n    {media_img}\n    {tags_html}\n  </div>'
         action = (f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' + notify_btn(p)) if soon else ''
+    elif held(p):
+        media = f'<div class="card-media">\n    {media_img}\n    {tags_html}\n  </div>'
+        action = hold(f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>')
     else:
         media = f'<a class="card-media" href="{e(buy_url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">\n    {media_img}\n    {tags_html}\n  </a>'
         action = f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>'
@@ -328,7 +344,7 @@ for p in PRODUCTS:
         src = f"assets/demo/{p['id']}-{n}.webp"
         assert os.path.exists(f"{OUT}/{src}"), src
         sl.append({"src": src, "cap": {"ar": ar, "en": en, "fi": fi}})
-    _soon = p.get("status") == "soon"  # coming soon: the tour shows no store/buy links
+    _soon = p.get("status") == "soon" or held(p)  # coming soon, or buy held during the free offer: the tour shows no store/buy links
     d = {"id": p["id"], "name": p["name"], "payhip": "" if _soon else p["payhip"], "etsy": "" if _soon else p.get("etsy", ""), "gumroad": "" if _soon else p.get("gumroad", ""), "sikka": "" if _soon else p.get("sikka", ""), "demo_files": p.get("demo_files") or {}, "slides": sl}
     if p.get("gumroad") and not _soon: d["gumroad"] = p["gumroad"]
     DEMO_DATA.append(d)
@@ -956,11 +972,14 @@ def product_doc(p):
         action = (f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' + notify_btn(p)) if soon else ''
     else:
         action = f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>'
+        if held(p):
+            action = hold(action)
     others = []
     if not soon and not dl:
         for k, lab in (("etsy", "Etsy"), ("gumroad", "Gumroad"), ("sikka", "SIKKA")):
             if p.get(k) and buy_via != lab:
-                others.append(f'<a class="store" href="{e(p[k])}" target="_blank" rel="noopener">{lab}</a>')
+                _o = f'<a class="store" href="{e(p[k])}" target="_blank" rel="noopener">{lab}</a>'
+                others.append(hold(_o) if held(p) else _o)
     df = {k: v for k, v in (p.get("demo_files") or {}).items() if k in ("ar", "en", "fi") and v}
     try_btn = ''
     if df and not soon and not dl:
@@ -1028,7 +1047,7 @@ def product_doc(p):
       <div class="pp-row">{tx("pp.price","b")}<div class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div></div>
       <div class="actions pp-actions">{try_btn}{action}</div>
       {offer_block(p)}
-      {('<div class="stores-alt">'+tx("card.also","span","also")+" ".join(others)+'</div>') if others else ''}
+      {('<div class="stores-alt"'+(' data-hold' if held(p) else '')+'>'+tx("card.also","span","also")+" ".join(others)+'</div>') if others else ''}
       <p class="pp-custom">{tx("pp.customq")} <a href="custom-template.html">{tx("pp.customa")}</a></p>
     </div>
   </div>
@@ -1111,6 +1130,8 @@ def article_doc(a):
         df = {k: v for k, v in (p.get("demo_files") or {}).items() if v}
         try_btn = (f'<a class="btn btn-demo" href="{e(df.get("ar") or next(iter(df.values())))}" target="_blank" rel="noopener">{tx("card.try")}</a>') if df else ""
         buy_btn = (f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>') if buy_url else ""
+        if held(p):
+            buy_btn = ""  # free offer: no buy button here (these pages have no offer script); the hourly build brings it back after the end
         pr = price(p["price"])
         name_k, ben_k = f"p.{pid}.name", f"p.{pid}.ben"
         cta = f"""<aside class="art-cta">
@@ -1172,6 +1193,8 @@ def product_cta(p, kicker):
     df = {k: v for k, v in (p.get("demo_files") or {}).items() if v}
     try_btn = (f'<a class="btn btn-demo" href="{e(df.get("ar") or next(iter(df.values())))}" target="_blank" rel="noopener">{tx("card.try")}</a>') if df else ""
     buy_btn = (f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>') if buy_url else ""
+    if held(p):
+        buy_btn = ""  # free offer: see art_cta
     pr = price(p["price"])
     name_k, ben_k = f"p.{pid}.name", f"p.{pid}.ben"
     return f"""<aside class="art-cta">
@@ -1377,6 +1400,8 @@ def _need_cta(p):
         act = (f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' + notify_btn(p)) if soon else ''
     else:
         act = f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>'
+        if held(p):
+            act = ""  # free offer: no buy button (the hourly build brings it back after the end)
     name_k, ben_k = f"p.{pid}.name", f"p.{pid}.ben"
     return f"""<aside class="art-cta">
   <a class="art-cta-img" href="{page_of(pid)}"><img src="assets/img/{pid}-480.webp" width="480" height="360" loading="lazy" decoding="async" alt="{e(t(name_k))}" data-alt-key="{name_k}"></a>

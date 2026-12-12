@@ -60,6 +60,16 @@ def run():
         pg.goto(BASE + "index.html"); pg.wait_for_load_state("networkidle")
         btns = pg.locator("[data-free-open]")
         check(btns.count() == 21, f"free buttons on homepage (21 Excel templates): {btns.count()}")
+        # sadeek (Dec 12 2026): during the offer the buy buttons of the 21 templates are hidden and cannot be clicked
+        held_ids = [i for i in pg.eval_on_selector_all("[data-free-open]", "els => els.map(e => e.getAttribute('data-free-open'))")]
+        for pid in held_ids:
+            card = pg.locator(f'.card[data-pid="{pid}"]')
+            check(card.locator("a.btn-buy:visible, .store:visible").count() == 0, f"{pid}: no visible buy/store button during the offer")
+            check(card.locator("a[href^='http'][href*='sikka'], a[href^='http'][href*='payhip'], a[href^='http'][href*='etsy'], a[href^='http'][href*='gumroad']").count() == 0, f"{pid}: no store link left on the card")
+            check(card.locator(".card-media").evaluate("e => e.tagName") == "DIV", f"{pid}: card image is not a link to a store")
+        check(pg.locator("a.btn-buy[href]:visible").count() == len(pg.locator("a.btn-buy:visible").all()), "every visible buy button has a link")
+        for ex in ("american-journal", "masarifi"):
+            check(pg.locator(f'.card[data-pid="{ex}"] a.btn-buy[href]:visible').count() == 1, f"{ex} (not in the offer) keeps its buy button")
         for ex in ("kirjanpito-n8n", "daily-autopost", "american-journal", "masarifi"):
             check(pg.locator(f'[data-free-open="{ex}"]').count() == 0 and pg.locator(f'.card[data-pid="{ex}"] .offer').count() == 0, f"{ex} is not part of the offer")
             check(pg.locator(f'.card[data-pid="{ex}"] .btn-buy').count() == 1, f"{ex} keeps its buy button")
@@ -93,6 +103,9 @@ def run():
         pg, calls, ctx = new_page(now_ms=END_MS - 86400000)
         pg.goto(BASE + "product-invoice-pro.html"); pg.wait_for_selector("#rvList li")
         check(pg.locator("#rvList li").count() == 2, "two approved reviews shown")
+        check(pg.locator("a.btn-buy:visible, .store:visible, .stores-alt:visible").count() == 0, "product page: no visible buy/store button during the offer")
+        check(pg.locator(".pp-actions a[href*='sikka'], .pp-actions a[href*='payhip'], .pp-actions a[href*='etsy'], a.btn-buy[href], a.store[href]").count() == 0, "product page: no store link in the page (nothing to click)")
+        check(pg.locator(".btn-free:visible").count() == 1, "product page: the free button is the only action")
         check(pg.evaluate("window.__xss") is None and pg.locator("#rvList img").count() == 0, "review text is never run as HTML")
         check("<b>bold?</b>" in pg.inner_text("#rvList"), "html shown as plain text")
         pg.click("#rvGo"); check("5" in pg.inner_text("#rvMsg") and not calls, "empty review blocked")
@@ -108,7 +121,13 @@ def run():
             pg, calls, ctx = new_page(now_ms=END_MS + 1000)
             pg.goto(BASE + url); pg.wait_for_load_state("networkidle")
             check(pg.locator("[data-offer]").count() == 0 and pg.locator("[data-free-open]").count() == 0, f"{url}: nothing of the offer left after the end")
-            check(pg.locator(".btn-buy").count() >= 1, f"{url}: buy button remains")
+            if url == "index.html":
+                check(pg.locator("[data-hold]").count() == 0, "index: nothing held after the end")
+                check(pg.locator('.card[data-pid="invoice-pro"] a.btn-buy[href]:not([data-hold])').count() == 1, "index: invoice-pro buy button is back and clickable after the end")
+                check(pg.locator('.card[data-pid="invoice-pro"] .card-media').evaluate("e => e.tagName") == "DIV", "card image stays plain (rebuild restores the link)")
+            else:
+                check(pg.locator("a.btn-buy[href]:visible").count() >= 1 and pg.locator("[data-hold]").count() == 0, f"{url}: buy button is back and clickable after the end")
+                check(pg.locator(".pp-actions .btn-buy:visible").first.get_attribute("href").startswith("http"), f"{url}: buy link restored")
             if "product" in url: pg.wait_for_selector("#rvList li"); check(pg.locator("#rvForm").count() == 0, "review form removed after the end")
             ctx.close()
 

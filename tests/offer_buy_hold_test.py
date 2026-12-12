@@ -1,0 +1,52 @@
+# -*- coding: utf-8 -*-
+"""Build-level test: while the offer is on, the 21 templates have no buy link in the built HTML; with FREE_OFFER=0 or after 10 Jan 2027 they are rendered as before.
+    python tests/offer_buy_hold_test.py        (builds three temporary sites with src/build.py, no network writes)"""
+import os, re, subprocess, sys, tempfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+errors, passed = [], 0
+def check(c, m):
+    global passed
+    if c: passed += 1
+    else: errors.append(m); print("FAIL", m)
+def build(name, **env):
+    out = Path(tempfile.gettempdir()) / ("bh_" + name)
+    e = dict(os.environ, **env)
+    for k in ("FREE_OFFER", "FREE_OFFER_PREVIEW_ALL", "FREE_OFFER_TODAY"): e.pop(k, None)
+    e.update(env)
+    r = subprocess.run([sys.executable, "src/build.py", str(out)], cwd=ROOT, env=e, capture_output=True, text=True)
+    if r.returncode: print(r.stdout[-800:], r.stderr[-800:]); sys.exit(1)
+    return out
+STORE = re.compile(r'(?<![-\w])href="https?://[^"]*(sikka|payhip|etsy|gumroad)[^"]*"', re.I)
+def card_html(site, pid):
+    h = (site / "index.html").read_text(encoding="utf-8")
+    m = re.search(r'<article class="card[^"]*"[^>]*data-pid="%s".*?</article>' % re.escape(pid), h, re.S)
+    return m.group(0) if m else ""
+def pp_actions(site, pid):
+    h = (site / f"product-{pid}.html").read_text(encoding="utf-8")
+    m = re.search(r'<div class="actions pp-actions">.*?</div>', h, re.S)
+    return (m.group(0) if m else "") + "".join(re.findall(r'<div class="stores-alt".*?</div>', h, re.S))
+
+on = build("on", FREE_OFFER_PREVIEW_ALL="1")
+off = build("off", FREE_OFFER="0", FREE_OFFER_PREVIEW_ALL="1")
+after = build("after", FREE_OFFER_TODAY="2027-01-11", FREE_OFFER_PREVIEW_ALL="1")
+free_ids = [p for p in re.findall(r'data-free-open="([^"]+)"', (on / "index.html").read_text(encoding="utf-8"))]
+check(len(set(free_ids)) == 21, f"21 templates have the free button while the offer is on: {len(set(free_ids))}")
+for pid in sorted(set(free_ids)):
+    c = card_html(on, pid)
+    check(c != "" and not STORE.search(c), f"{pid}: card has no store link during the offer")
+    check("data-hold" in c or "btn-buy" not in c, f"{pid}: buy parts are held (hidden) during the offer")
+    pa = pp_actions(on, pid)
+    check(pa != "" and not STORE.search(pa), f"{pid}: product page has no store link during the offer")
+for ex in ("american-journal", "masarifi", "kirjanpito-n8n", "daily-autopost"):
+    c = card_html(on, ex)
+    if c and "btn-soon" not in c: check(STORE.search(c) is not None, f"{ex}: not in the offer, keeps its buy link")
+for name, site in (("FREE_OFFER=0", off), ("after the end date", after)):
+    idx = (site / "index.html").read_text(encoding="utf-8")
+    check("data-hold" not in idx and "data-free-open" not in idx, f"{name}: nothing held, no free button in the page")
+    ok = sum(1 for pid in set(free_ids) if STORE.search(card_html(site, pid)) and "btn-buy" in card_html(site, pid))
+    check(ok >= 15, f"{name}: buy buttons are back on the cards ({ok}/21 have store links)")
+    for pid in sorted(set(free_ids))[:3]:
+        check(STORE.search(pp_actions(site, pid)) is not None, f"{name}: {pid} product page has its buy link")
+print(f"passed {passed}, failed {len(errors)}")
+sys.exit(1 if errors else 0)

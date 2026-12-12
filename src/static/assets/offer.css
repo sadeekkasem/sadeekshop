@@ -1,5 +1,6 @@
 /* Free-download offer (until 10 Jan 2027): card strip, email popup, reviews. Uses the site's colours. */
 .tag-free{background:var(--g7)!important;color:#fff!important;box-shadow:0 6px 16px rgba(14,90,53,.35)!important}
+[data-hold]{display:none!important}
 .offer{margin-top:12px;padding:12px 14px;border:1.5px dashed var(--g5);border-radius:14px;background:var(--g0);display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .offer .btn-free{background:var(--y);color:var(--ink);justify-content:center;padding:10px 16px;font-weight:800}
 .offer .btn-free:hover{background:var(--y2)}

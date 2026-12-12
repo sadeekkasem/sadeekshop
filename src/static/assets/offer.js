@@ -15,6 +15,15 @@
   if (!open) {
     Array.prototype.forEach.call(document.querySelectorAll("[data-offer]"), function (n) { n.parentNode && n.parentNode.removeChild(n); });
   }
+  // Buy buttons are held back (hidden, no link) while the offer runs. After the end date give them back, even on a cached page.
+  // Only when the page itself says the offer is over for a correct date; a broken date keeps them held (the offer is not over by guess).
+  if (isFinite(endMs) && Date.now() >= endMs) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-hold]"), function (n) {
+      var h = n.getAttribute("data-hold-href");
+      if (h) { n.setAttribute("href", h); n.removeAttribute("data-hold-href"); n.removeAttribute("aria-disabled"); n.removeAttribute("tabindex"); }
+      n.removeAttribute("data-hold");
+    });
+  }
 
   // ---------- download popup ----------
   var dlg = $("foDlg"), form = $("foForm");

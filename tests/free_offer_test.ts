@@ -2,7 +2,7 @@
 // Tests the free-offer edge function with a fake Supabase (no network): date gate, input checks, lead saved once, signed link.
 Deno.env.set("SUPABASE_URL", "https://x.supabase.co");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "sb_secret_test");
-const { handle } = await import("../supabase/functions/free-offer/index.ts");
+const { handle } = await import("../supabase/functions/free-offer/handler.ts");
 
 const END = Date.parse("2027-01-10T22:00:00Z");
 const calls: { url: string; method: string; body?: string }[] = [];

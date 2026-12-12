@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests supabase/migrations/draft_free_offer_reviews_leads.sql on a throw-away LOCAL Postgres (never touches Supabase).
+# Tests supabase/migrations/20261212145024_free_offer_reviews_and_leads.sql on a throw-away LOCAL Postgres (never touches Supabase).
 # Needs the Postgres 17 server binaries. Run: bash tests/offer_rls_test.sh
 set -euo pipefail
 BIN=${PGBIN:-/usr/lib/postgresql/17/bin}
@@ -19,8 +19,8 @@ grant usage on schema public, auth to anon, authenticated;
 grant all on all tables in schema public to anon, authenticated;   -- Supabase's default: the migration must tighten this
 grant execute on function public.is_admin() to anon, authenticated; grant execute on function auth.jwt() to anon, authenticated;
 SQL
-$P -f "$HERE/supabase/migrations/draft_free_offer_reviews_leads.sql"
-$P -f "$HERE/supabase/migrations/draft_free_offer_reviews_leads.sql"   # second run must not fail
+$P -f "$HERE/supabase/migrations/20261212145024_free_offer_reviews_and_leads.sql"
+$P -f "$HERE/supabase/migrations/20261212145024_free_offer_reviews_and_leads.sql"   # second run must not fail
 fail=0
 t() { # t "name" role email expect(ok|deny) sql
   local out rc=0
