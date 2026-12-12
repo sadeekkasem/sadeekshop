@@ -14,19 +14,17 @@ def is_on(today_iso):
 
 def _d(ar, en, fi): return {"ar": ar, "en": en, "fi": fi}
 
-def note(price):
-    p = str(price)
-    return _d(f"مجاني حتى \u206610/1/2027\u2069، بعدها {p}€",
-              f"Free until 10 Jan 2027, then €{p}",
-              f"Ilmainen 10.1.2027 asti, sen jälkeen {p} €")
-
 S = {
+ # one line under the button: free to try, no duty to buy, we only ask for an honest review. No price after the offer is mentioned anywhere.
+ "offer.note":  _d("مجاني للتجربة حتى \u206610/1/2027\u2069 — بدون أي التزام، كل ما نطلبه رأيك",
+                   "Free to try until 10 Jan 2027 — no obligation, we just ask for your honest review",
+                   "Ilmainen kokeilu 10.1.2027 asti — ei velvoitetta, pyydämme vain rehellisen mielipiteesi"),
  "offer.tag":   _d("مجاني حتى \u206610/1\u2069", "Free until 10 Jan", "Ilmainen 10.1. asti"),
- "offer.btn":   _d("حمّل مجاناً", "Download free", "Lataa ilmaiseksi"),
+ "offer.btn":   _d("تحميل مجاني للتجربة", "Free download to try", "Lataa ilmaiseksi kokeiltavaksi"),
  "offer.dlg.title": _d("حمّل القالب مجاناً", "Download the template free", "Lataa pohja ilmaiseksi"),
- "offer.dlg.lead": _d("اكتب بريدك الإلكتروني ليبدأ التحميل. بعد أن تجرّب القالب نرجو أن تكتب رأيك فيه هنا على الموقع.",
-                      "Enter your email to start the download. After you try the template, please write your opinion of it here on the site.",
-                      "Kirjoita sähköpostisi, niin lataus alkaa. Kun olet kokeillut pohjaa, kirjoita mielipiteesi siitä tälle sivustolle."),
+ "offer.dlg.lead": _d("اكتب بريدك الإلكتروني ليبدأ التحميل. لا التزام بأي شراء، وكل ما نطلبه أن تكتب رأيك الصادق في القالب هنا على الموقع بعد تجربته.",
+                      "Enter your email to start the download. There is no obligation to buy; we only ask that you write your honest opinion of the template here on the site after trying it.",
+                      "Kirjoita sähköpostisi, niin lataus alkaa. Ostovelvoitetta ei ole; pyydämme vain, että kokeilun jälkeen kirjoitat rehellisen mielipiteesi pohjasta tälle sivustolle."),
  "offer.email": _d("بريدك الإلكتروني", "Your email", "Sähköpostisi"),
  "offer.consent": _d("أوافق أن يراسلني SkillPostApp مرة أو مرتين ليسألني عن رأيي في القالب.",
                      "I agree that SkillPostApp may email me once or twice to ask what I think of the template.",
@@ -36,7 +34,7 @@ S = {
  "offer.wait":  _d("لحظة…", "One moment…", "Hetki…"),
  "offer.err.email": _d("اكتب بريداً صحيحاً.", "Please enter a valid email.", "Kirjoita kelvollinen sähköpostiosoite."),
  "offer.err.consent": _d("حدّد خانة الموافقة للمتابعة.", "Tick the box to continue.", "Rastita ruutu jatkaaksesi."),
- "offer.err.closed": _d("انتهى العرض المجاني. يمكنك شراء القالب من زر الشراء.", "The free offer has ended. You can buy the template with the buy button.", "Ilmainen tarjous on päättynyt. Voit ostaa pohjan ostopainikkeella."),
+ "offer.err.closed": _d("انتهى العرض المجاني.", "The free offer has ended.", "Ilmainen tarjous on päättynyt."),
  "offer.err.nofile": _d("هذا القالب غير متاح للتحميل المجاني الآن.", "This template is not available for free download right now.", "Tämä pohja ei ole nyt ladattavissa ilmaiseksi."),
  "offer.err.busy": _d("الطلبات كثيرة الآن. حاول بعد قليل.", "Too many requests right now. Please try again shortly.", "Liikaa pyyntöjä juuri nyt. Yritä hetken kuluttua uudelleen."),
  "offer.err.net": _d("تعذّر الاتصال. حاول مرة أخرى بعد قليل.", "Could not connect. Please try again shortly.", "Yhteys epäonnistui. Yritä hetken kuluttua uudelleen."),

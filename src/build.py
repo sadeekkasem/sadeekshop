@@ -96,10 +96,8 @@ def free_ok(p):
 def offer_block(p):
     if not free_ok(p):
         return ""
-    key = f"offer.note.{p['price']}"
-    T.setdefault(key, FO.note(p["price"]))
     return (f'<div class="offer" data-offer><button type="button" class="btn btn-free" data-free-open="{e(p["id"])}">'
-            f'{icon("download")}{tx("offer.btn")}</button><p class="offer-note">{tx(key)}</p></div>')
+            f'{icon("download")}{tx("offer.btn")}</button><p class="offer-note">{tx("offer.note")}</p></div>')
 
 def offer_head(pid=""):
     """(stylesheet, settings + script). Product pages always get them: approved reviews stay visible after the offer ends."""

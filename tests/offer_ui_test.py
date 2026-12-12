@@ -63,7 +63,10 @@ def run():
         for ex in ("kirjanpito-n8n", "daily-autopost", "american-journal", "masarifi"):
             check(pg.locator(f'[data-free-open="{ex}"]').count() == 0 and pg.locator(f'.card[data-pid="{ex}"] .offer').count() == 0, f"{ex} is not part of the offer")
             check(pg.locator(f'.card[data-pid="{ex}"] .btn-buy').count() == 1, f"{ex} keeps its buy button")
-        check(re.fullmatch(r"مجاني حتى 10/1/2027، بعدها \d+(\.\d+)?€", pg.locator(".offer-note").first.inner_text().replace("\u2066", "").replace("\u2069", "")), "Arabic note text: " + pg.locator(".offer-note").first.inner_text())
+        check(pg.locator(".offer-note").first.inner_text().replace("\u2066", "").replace("\u2069", "") == "مجاني للتجربة حتى 10/1/2027 — بدون أي التزام، كل ما نطلبه رأيك", "Arabic note text: " + pg.locator(".offer-note").first.inner_text())
+        check(pg.locator(".btn-free").first.inner_text().strip() == "تحميل مجاني للتجربة", "free button label: " + pg.locator(".btn-free").first.inner_text())
+        offer_copy = " ".join(pg.locator(".offer, .tag-free").all_inner_texts())
+        check(not re.search(r"€|\$|بعدها|then|jälkeen", offer_copy), "no price or 'after' wording in the card offer copy: " + offer_copy[:120])
         check(pg.locator(".card .tag-free").count() == btns.count(), "tag on each card with a button")
         check(pg.locator(".card .btn-buy").count() >= btns.count(), "SIKKA buy button still next to the free one")
         btns.first.scroll_into_view_if_needed(); btns.first.click()
@@ -74,6 +77,7 @@ def run():
         pg.click("#foGo"); pg.wait_for_selector("#foOk:not([hidden])")
         check(len(calls) == 1 and calls[0][1]["email"] == "a@b.co" and calls[0][1]["lang"] == "ar" and re.match(r"^[a-z0-9-]+$", calls[0][1]["slug"]) and calls[0][1]["website"] == "", f"request body {calls}")
         check(pg.get_attribute("#foLink", "href").startswith(BASE), "download link set")
+        check(not re.search(r"€|\$|بعدها", pg.inner_text("#foDlg")), "no price in the popup")
         check(pg.get_attribute("#foRev", "href").endswith("#reviews") and pg.get_attribute("#foRev", "href").startswith("product-"), "review link")
         ctx.close()
 
@@ -109,10 +113,10 @@ def run():
             ctx.close()
 
         # 4) languages: English and Finnish texts exist and switch
-        for lang, expect in (("en", r"Free until 10 Jan 2027, then €\d+"), ("fi", r"Ilmainen 10\.1\.2027 asti, sen jälkeen \d+ €")):
+        for lang, expect in (("en", "Free to try until 10 Jan 2027 — no obligation, we just ask for your honest review"), ("fi", "Ilmainen kokeilu 10.1.2027 asti — ei velvoitetta, pyydämme vain rehellisen mielipiteesi")):
             pg, calls, ctx = new_page(now_ms=END_MS - 86400000, lang=lang)
             pg.goto(BASE + "index.html"); pg.wait_for_load_state("networkidle")
-            check(re.fullmatch(expect, pg.locator(".offer-note").first.inner_text()), f"{lang} note: {pg.locator('.offer-note').first.inner_text()}")
+            check(pg.locator(".offer-note").first.inner_text() == expect, f"{lang} note: {pg.locator('.offer-note').first.inner_text()}")
             check(pg.evaluate("document.documentElement.dir") == "ltr", f"{lang} is left-to-right")
             ctx.close()
         b.close()

@@ -22,9 +22,14 @@ for k, v in FO.S.items():
     eq(sorted(v), ["ar", "en", "fi"], k)
     for l, s in v.items():
         if not s.strip(): errs.append(f"{k}.{l} empty")
-for l in ("ar", "en", "fi"):
-    eq(bool(FO.note(5)[l]), True, "note " + l)
-txt = " ".join(s for v in FO.S.values() for s in v.values()) + " ".join(FO.note(5).values())
+txt = " ".join(s for v in FO.S.values() for s in v.values())
+# sadeek: nobody may feel obliged to buy, so no price after the offer and no "then ..." wording in the offer copy
+for k, v in FO.S.items():
+    if k.startswith(("offer.", "rev.")):
+        for l, s in v.items():
+            if re.search(r"€|\$|\d\s?(eur|usd)|بعدها|\bthen\b|sen jälkeen", s, re.I): errs.append(f"{k}.{l} mentions a price or what comes after the offer: {s}")
+eq(FO.S["offer.note"]["ar"].replace("\u2066", "").replace("\u2069", ""), "مجاني للتجربة حتى 10/1/2027 — بدون أي التزام، كل ما نطلبه رأيك", "Arabic note")
+eq(FO.S["offer.note"]["en"], "Free to try until 10 Jan 2027 — no obligation, we just ask for your honest review", "English note")
 if re.search(r"\bAI\b|ذكاء اصطناعي|artificial", txt, re.I): errs.append("mentions AI")
 eq(sorted(FO.EXCLUDE), ["american-journal", "daily-autopost", "kirjanpito-n8n", "masarifi"], "excluded packs")
 print("OK" if not errs else "\n".join(errs)); sys.exit(1 if errs else 0)
