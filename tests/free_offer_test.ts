@@ -52,6 +52,11 @@ Deno.test("template without an uploaded file → 404, no lead saved", async () =
   eq((await post({ email: "a@b.co", slug: "missing" })).status, 404, "unknown");
   eq(calls.some((c) => c.url.includes("on_conflict")), false, "no insert");
 });
+Deno.test("packs outside the offer and the unreleased dental file are never served", async () => {
+  for (const s of ["masarifi", "american-journal", "kirjanpito-n8n", "daily-autopost", "dental-clinic-manager"]) {
+    reset(); eq((await post({ email: "a@b.co", slug: s })).status, 404, s); eq(calls.length, 0, s + " calls");
+  }
+});
 Deno.test("hourly ceiling → 429", async () => {
   reset(); leadCount = 301;
   eq((await post({ email: "a@b.co", slug: "invoice-pro" })).status, 429, "status");

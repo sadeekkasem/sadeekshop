@@ -59,7 +59,10 @@ def run():
         pg, calls, ctx = new_page(now_ms=END_MS - 86400000)
         pg.goto(BASE + "index.html"); pg.wait_for_load_state("networkidle")
         btns = pg.locator("[data-free-open]")
-        check(btns.count() >= 20, f"free buttons on homepage: {btns.count()}")
+        check(btns.count() == 21, f"free buttons on homepage (21 Excel templates): {btns.count()}")
+        for ex in ("kirjanpito-n8n", "daily-autopost", "american-journal", "masarifi"):
+            check(pg.locator(f'[data-free-open="{ex}"]').count() == 0 and pg.locator(f'.card[data-pid="{ex}"] .offer').count() == 0, f"{ex} is not part of the offer")
+            check(pg.locator(f'.card[data-pid="{ex}"] .btn-buy').count() == 1, f"{ex} keeps its buy button")
         check(re.fullmatch(r"مجاني حتى 10/1/2027، بعدها \d+(\.\d+)?€", pg.locator(".offer-note").first.inner_text().replace("\u2066", "").replace("\u2069", "")), "Arabic note text: " + pg.locator(".offer-note").first.inner_text())
         check(pg.locator(".card .tag-free").count() == btns.count(), "tag on each card with a button")
         check(pg.locator(".card .btn-buy").count() >= btns.count(), "SIKKA buy button still next to the free one")

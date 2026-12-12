@@ -5,6 +5,9 @@ The Arabic date uses isolate marks (U+2066/U+2069) so 10/1/2027 is not flipped i
 END_DATE = "2027-01-10"                 # last day of the offer, Finland time
 END_UTC = "2027-01-10T22:00:00Z"        # = 23:59:59 on 10 Jan 2027 in Finland (UTC+2 in January)
 
+# Not Excel files (n8n automations and Windows apps): sold normally, not part of the free offer.
+EXCLUDE = frozenset({"kirjanpito-n8n", "daily-autopost", "american-journal", "masarifi"})
+
 def is_on(today_iso):
     """The offer is on up to and including its last day. today_iso is today's date in Finland, like 2026-12-12."""
     return today_iso <= END_DATE

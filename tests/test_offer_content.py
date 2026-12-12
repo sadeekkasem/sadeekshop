@@ -26,4 +26,5 @@ for l in ("ar", "en", "fi"):
     eq(bool(FO.note(5)[l]), True, "note " + l)
 txt = " ".join(s for v in FO.S.values() for s in v.values()) + " ".join(FO.note(5).values())
 if re.search(r"\bAI\b|ذكاء اصطناعي|artificial", txt, re.I): errs.append("mentions AI")
+eq(sorted(FO.EXCLUDE), ["american-journal", "daily-autopost", "kirjanpito-n8n", "masarifi"], "excluded packs")
 print("OK" if not errs else "\n".join(errs)); sys.exit(1 if errs else 0)

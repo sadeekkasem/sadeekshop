@@ -89,7 +89,7 @@ def _offer_on():
 OFFER_ON = _offer_on()
 
 def free_ok(p):
-    if not OFFER_ON or p.get("status") == "soon" or p.get("download"):
+    if not OFFER_ON or p.get("status") == "soon" or p.get("download") or p.get("id") in FO.EXCLUDE:
         return False
     return bool(p.get("site")) or (os.environ.get("FREE_OFFER_PREVIEW_ALL") == "1" and bool(p.get("sikka")))
 

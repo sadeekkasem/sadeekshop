@@ -13,6 +13,8 @@ const DEFAULT_END = "2027-01-10T22:00:00Z";
 const ORIGINS = ["https://www.skillpostapp.com", "https://skillpostapp.com", "https://sadeekkasem.github.io"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Not part of the offer (not Excel templates, or not on sale yet). Keep in step with EXCLUDE in src/offer_content.py.
+const NOT_FREE = new Set(["kirjanpito-n8n", "daily-autopost", "american-journal", "masarifi", "dental-clinic-manager"]);
 const HOURLY_LIMIT = 300; // new downloads per hour for the whole site; stops scripts from flooding the table
 
 function cors(req: Request): Record<string, string> {
@@ -60,6 +62,7 @@ export async function handle(req: Request, now: number = Date.now()): Promise<Re
   const lang = b && typeof b.lang === "string" && ["ar", "en", "fi"].includes(b.lang) ? b.lang : null;
   if (b?.website) return json(req, 400, { error: "bad_request" }); // hidden field: only robots fill it
   if (!EMAIL_RE.test(email) || email.length > 160 || !SLUG_RE.test(slug)) return json(req, 400, { error: "bad_input" });
+  if (NOT_FREE.has(slug)) return json(req, 404, { error: "no_file" });
   try {
     const since = new Date(now - 3600_000).toISOString();
     const recent = await rest(`free_offer_leads?created_at=gte.${encodeURIComponent(since)}&select=id&limit=${HOURLY_LIMIT + 1}`);
