@@ -1073,6 +1073,7 @@ def product_doc(p):
 {offer_dialog()}
 <script>window.I18N={json.dumps(T, ensure_ascii=False, separators=(",",":")).replace("</","<\\/")};</script>
 <script src="assets/app.js" defer></script>
+<script src="assets/track.js" defer></script>
 {offer_head(pid)[1]}
 </body>
 </html>

@@ -32,7 +32,8 @@
   function row(kind, extra) { var r = { kind: kind, page: base.page, device: base.device, lang: base.lang, product: "", store: "", ref: "" }; for (var k in extra) r[k] = extra[k]; return r; }
 
   // 1) the visit
-  send([row("view", { ref: ref() })]);
+  // product pages were never counted as visits; keep the visit numbers comparable, only their download clicks are counted
+  if (!/^\/product-/.test(location.pathname)) send([row("view", { ref: ref() })]);
 
   // 2) which products the visitor actually saw (counted once per page view)
   var seen = {}, queue = [];
@@ -50,9 +51,30 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flush(); });
   window.addEventListener("pagehide", flush);
 
-  // 3) clicks on Buy / store links
+  // 3) clicks on Buy / store links, and on free-download buttons / links.
+  // Free downloads are stored as kind "click" with store "download" (the table only allows view / seen / click),
+  // so the dashboard can show them apart from store clicks.
+  var FILES = { "free_profit_margin_mini_calculator_en.zip": "free-profit-margin-mini", "free-dish-cost-calculator.xlsx": "free-dish-cost" };
+  function productOf(el, href) {
+    var holder = el.closest("[data-pid]");
+    if (holder) return holder.getAttribute("data-pid");
+    var m = /^\/product-([a-z0-9-]+)\.html$/.exec(location.pathname);
+    if (m) return m[1];
+    var f = (href || "").split(/[?#]/)[0].split("/").pop().toLowerCase();
+    return FILES[f] || "";
+  }
   document.addEventListener("click", function (ev) {
-    var a = ev.target.closest && ev.target.closest("a[href]");
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var fb = t.closest("[data-free-open]");
+    if (fb) { flush(); send([row("click", { product: (fb.getAttribute("data-free-open") || "").slice(0, 80), store: "download" })]); return; }
+    var dl = t.closest("a[download]");
+    if (dl && !dl.closest("dialog")) {
+      flush();
+      send([row("click", { product: productOf(dl, dl.getAttribute("href")).slice(0, 80), store: "download" })]);
+      return;
+    }
+    var a = t.closest("a[href]");
     if (!a) return;
     var host = "";
     try { host = new URL(a.href, location.href).hostname.replace(/^www\./, ""); } catch (e) { return; }

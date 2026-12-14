@@ -111,7 +111,7 @@ code.u{display:block;direction:ltr;text-align:left;background:var(--bg);border:1
     <div class="card"><div class="bar" style="margin:0"><h2>الزيارات والضغطات يومياً</h2><div class="legend"><span><i style="background:var(--acc)"></i>زيارات</span><span><i style="background:var(--warn)"></i>ضغط «اشترِ»</span></div></div><div class="bars" id="sChart"></div></div>
     <div class="card tw"><h2>أين يتوقف الزائر؟</h2>
       <p class="muted">لكل منتج: كم زائراً رآه، وكم ضغط «اشترِ»، وكم بيعاً تم. المبيعات تُحسب من تبويب المبيعات.</p>
-      <table><thead><tr><th>المنتج</th><th>رآه</th><th>ضغط «اشترِ»</th><th>نسبة الضغط</th><th>مبيعات</th><th>ملاحظة</th></tr></thead><tbody id="sFunnel"></tbody></table></div>
+      <table><thead><tr><th>المنتج</th><th>رآه</th><th>ضغط «اشترِ»</th><th>تحميل</th><th>نسبة الضغط</th><th>مبيعات</th><th>ملاحظة</th></tr></thead><tbody id="sFunnel"></tbody></table></div>
     <div class="grid2">
       <div class="card"><h2>من أين جاء الزوار</h2><ul class="kv" id="sRef"></ul></div>
       <div class="card"><h2>الضغطات حسب المتجر</h2><ul class="kv" id="sStore"></ul></div>
@@ -590,7 +590,7 @@ async function loadStats(){
   var st=r.data,sl=[];try{sl=await salesIn(rg.from,rg.to);}catch(e){toast(explain(e),true);}
   sl=sl.filter(function(s){return s.note!=="test";});
   var net=sl.reduce(function(a,s){return a+netOf(s);},0);
-  stat("sKpi",[["زيارات",st.views],["ضغط «اشترِ»",st.clicks],["نسبة الضغط",st.views?(100*st.clicks/st.views).toFixed(1)+"%":"—"],["مبيعات",sl.length],["الصافي",net.toFixed(2)]]);
+  stat("sKpi",[["زيارات",st.views],["ضغط «اشترِ»",storeClicks],["تحميل",dlTotal],["نسبة الضغط",st.views?(100*storeClicks/st.views).toFixed(1)+"%":"—"],["مبيعات",sl.length],["الصافي",net.toFixed(2)]]);
   // daily bars
   var map={};(st.by_day||[]).forEach(function(d){map[d.day]=d;});
   var n=Math.min(days,90),bars=[],mx=1;
@@ -601,19 +601,27 @@ async function loadStats(){
     col.appendChild(el("div",{class:"pair"},[v,c]));col.appendChild(el("small",{text:b[0].slice(5)}));ch.appendChild(col);});
   // funnel per product
   var salesBy={};sl.forEach(function(s){if(s.product_slug)salesBy[s.product_slug]=(salesBy[s.product_slug]||0)+1;});
-  var rows={};(st.by_product||[]).forEach(function(x){rows[x.k]={seen:x.seen,clicks:x.clicks};});
-  Object.keys(salesBy).forEach(function(k){if(!rows[k])rows[k]={seen:0,clicks:0};});
+  // free downloads are saved as clicks with store "download": count them apart from store clicks
+  var dlBy={},dlTotal=0;
+  try{var dq=sb.from("events").select("product").eq("kind","click").eq("store","download").lt("at",rg.to.toISOString()).limit(10000);
+    if(rg.from.getTime()>0)dq=dq.gte("at",rg.from.toISOString());
+    var dr=await dq;if(dr.error)throw dr.error;
+    (dr.data||[]).forEach(function(e){dlTotal++;var k=e.product||"";dlBy[k]=(dlBy[k]||0)+1;});}catch(e){dlBy={};dlTotal=0;}
+  var storeClicks=Math.max(0,(st.clicks||0)-dlTotal);
+  var rows={};(st.by_product||[]).forEach(function(x){rows[x.k]={seen:x.seen,clicks:Math.max(0,x.clicks-(dlBy[x.k]||0)),dl:dlBy[x.k]||0};});
+  Object.keys(dlBy).forEach(function(k){if(k&&!rows[k])rows[k]={seen:0,clicks:0,dl:dlBy[k]};});
+  Object.keys(salesBy).forEach(function(k){if(!rows[k])rows[k]={seen:0,clicks:0,dl:0};});
   var fb=$("sFunnel");fb.textContent="";
-  var keys=Object.keys(rows).sort(function(a,b){return (rows[b].clicks-rows[a].clicks)||(rows[b].seen-rows[a].seen);});
+  var keys=Object.keys(rows).sort(function(a,b){return (rows[b].clicks-rows[a].clicks)||((rows[b].dl||0)-(rows[a].dl||0))||(rows[b].seen-rows[a].seen);});
   keys.forEach(function(k){var x=rows[k],sales=salesBy[k]||0,rate=x.seen?(100*x.clicks/x.seen):0,note,cls;
     if(sales>0){note="✓ يبيع ("+sales+")";cls="note-ok";}
     else if(x.clicks>=10){note="يضغطون ولا يشترون: راجع صفحته في المتجر (الصور، الوصف، السعر، طرق الدفع).";cls="note-bad";}
     else if(x.seen>=30&&rate<2){note="يراه كثيرون ولا يضغطون: جرّب صورة أو عنواناً أوضح، أو سعراً أنسب.";cls="note-warn";}
     else{note="بيانات قليلة بعد.";cls="muted";}
-    fb.appendChild(el("tr",{},[el("td",{text:pname(k)}),el("td",{text:String(x.seen)}),el("td",{text:String(x.clicks)}),el("td",{text:x.seen?rate.toFixed(1)+"%":"—"}),el("td",{text:String(sales)}),el("td",{class:cls,text:note})]));});
-  if(!keys.length)fb.appendChild(el("tr",{},[el("td",{colspan:"6",class:"muted",text:"لا توجد بيانات بعد. تظهر الأرقام بعد أول زيارات للموقع."})]));
+    fb.appendChild(el("tr",{},[el("td",{text:pname(k)}),el("td",{text:String(x.seen)}),el("td",{text:String(x.clicks)}),el("td",{text:String(x.dl||0)}),el("td",{text:x.seen?rate.toFixed(1)+"%":"—"}),el("td",{text:String(sales)}),el("td",{class:cls,text:note})]));});
+  if(!keys.length)fb.appendChild(el("tr",{},[el("td",{colspan:"7",class:"muted",text:"لا توجد بيانات بعد. تظهر الأرقام بعد أول زيارات للموقع."})]));
   kv("sRef",st.by_ref||[],function(k){return k==="(direct)"?"مباشر / غير معروف":k;});
-  kv("sStore",st.by_store||[]);kv("sDev",st.by_device||[],function(k){return DEV[k]||k;});
+  kv("sStore",st.by_store||[],function(k){return k==="download"?"تحميل (مجاني)":k;});kv("sDev",st.by_device||[],function(k){return DEV[k]||k;});
   kv("sLang",st.by_lang||[],function(k){return LANG[k]||k;});kv("sPage",st.by_page||[]);
 }
 $("sRange").addEventListener("change",loadStats);$("sReload").addEventListener("click",loadStats);
