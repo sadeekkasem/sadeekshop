@@ -590,7 +590,6 @@ async function loadStats(){
   var st=r.data,sl=[];try{sl=await salesIn(rg.from,rg.to);}catch(e){toast(explain(e),true);}
   sl=sl.filter(function(s){return s.note!=="test";});
   var net=sl.reduce(function(a,s){return a+netOf(s);},0);
-  stat("sKpi",[["زيارات",st.views],["ضغط «اشترِ»",storeClicks],["تحميل",dlTotal],["نسبة الضغط",st.views?(100*storeClicks/st.views).toFixed(1)+"%":"—"],["مبيعات",sl.length],["الصافي",net.toFixed(2)]]);
   // daily bars
   var map={};(st.by_day||[]).forEach(function(d){map[d.day]=d;});
   var n=Math.min(days,90),bars=[],mx=1;
@@ -608,6 +607,7 @@ async function loadStats(){
     var dr=await dq;if(dr.error)throw dr.error;
     (dr.data||[]).forEach(function(e){dlTotal++;var k=e.product||"";dlBy[k]=(dlBy[k]||0)+1;});}catch(e){dlBy={};dlTotal=0;}
   var storeClicks=Math.max(0,(st.clicks||0)-dlTotal);
+  stat("sKpi",[["زيارات",st.views],["ضغط «اشترِ»",storeClicks],["تحميل",dlTotal],["نسبة الضغط",st.views?(100*storeClicks/st.views).toFixed(1)+"%":"—"],["مبيعات",sl.length],["الصافي",net.toFixed(2)]]);
   var rows={};(st.by_product||[]).forEach(function(x){rows[x.k]={seen:x.seen,clicks:Math.max(0,x.clicks-(dlBy[x.k]||0)),dl:dlBy[x.k]||0};});
   Object.keys(dlBy).forEach(function(k){if(k&&!rows[k])rows[k]={seen:0,clicks:0,dl:dlBy[k]};});
   Object.keys(salesBy).forEach(function(k){if(!rows[k])rows[k]={seen:0,clicks:0,dl:0};});
