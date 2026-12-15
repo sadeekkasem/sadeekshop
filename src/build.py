@@ -288,6 +288,7 @@ def header(pre, cur=""):
         <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
         <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
         <a href="shop-inventory.html" data-i18n="nav.stock">{e(t("nav.stock"))}</a>
+        <a href="skill.html" data-i18n="nav.skill">{e(t("nav.skill"))}</a>
       </div>
     </details>
     <details class="burger">
@@ -308,6 +309,7 @@ def header(pre, cur=""):
       <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
       <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
       <a href="shop-inventory.html" data-i18n="nav.stock">{e(t("nav.stock"))}</a>
+      <a href="skill.html" data-i18n="nav.skill">{e(t("nav.skill"))}</a>
       <a href="custom-template.html" data-i18n="nav.custom">{e(t("nav.custom"))}</a>
       </div>
     </details>
@@ -1595,6 +1597,70 @@ def landing_doc():
 open(f"{OUT}/landing-page.html", "w", encoding="utf-8").write(landing_doc())
 print("written landing-page.html")
 
+def skill_doc():
+    url = SITE_URL + "skill.html"
+    ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "@id": url + "#app", "url": url,
+          "name": "Skill", "description": t("sk.meta.desc"), "operatingSystem": "Windows 10, Windows 11",
+          "applicationCategory": "BusinessApplication", "softwareVersion": SC.SKILL_VERSION,
+          "downloadUrl": SITE_URL + SC.SKILL_FILE, "inLanguage": ["ar", "en", "fi"],
+          "author": {"@type": "Person", "name": "Sadeek Trablsia", "email": EMAIL}}
+    feats = "".join(f'<li>{icon("check","ic sm")}{tx(f"sk.f{n}")}</li>' for n in range(1, 9))
+    steps = "".join(f'''<li class="step"><span class="step-n">{n}</span><span class="step-ic">{icon(ic)}</span><h3 data-i18n="sk.how.{n}t">{e(t(f"sk.how.{n}t"))}</h3><p data-i18n="sk.how.{n}d">{e(t(f"sk.how.{n}d"))}</p></li>'''
+                    for n, ic in zip(range(1, 4), ["download", "shield", "check"]))
+    dl = f'<a class="btn btn-yellow btn-lg" href="{SC.SKILL_FILE}" download>{icon("download")}{tx("sk.cta")}</a>'
+    return _head_i18n("sk.meta.title", "sk.meta.desc", url, ld) + f"""
+<body class="page-req page-lp page-skill">
+<a class="skip" href="#main" data-i18n="skip">{e(t("skip"))}</a>
+{header("index.html")}
+<main id="main">
+<section class="req-hero">
+  <div class="wrap narrow">
+    <p class="eyebrow" data-i18n="sk.kicker">{e(t("sk.kicker"))}</p>
+    <h1 data-i18n="sk.title">{e(t("sk.title"))}</h1>
+    <p class="lead" data-i18n="sk.lead">{e(t("sk.lead"))}</p>
+    <p>{dl}</p>
+    <p class="sk-meta"><span data-i18n="sk.ver">{e(t("sk.ver"))}</span> <bdi>{SC.SKILL_VERSION}</bdi> · <span data-i18n="sk.meta">{e(t("sk.meta"))}</span></p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap narrow">
+    <figure class="sk-shot"><img src="assets/img/skill-app.webp" width="1100" height="620" loading="lazy" alt="{e(t("sk.shot"))}"><figcaption data-i18n="sk.shot">{e(t("sk.shot"))}</figcaption></figure>
+    <div class="sec-head"><h2 data-i18n="sk.feat.title">{e(t("sk.feat.title"))}</h2></div>
+    <ul class="ticks lp-gets">{feats}</ul>
+  </div>
+</section>
+<section class="sec sec-tint" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker" data-i18n="sk.how.kicker">{e(t("sk.how.kicker"))}</p>
+      <h2 data-i18n="sk.how.title">{e(t("sk.how.title"))}</h2>
+    </div>
+    <ol class="steps">{steps}</ol>
+    <div class="sk-note">
+      <h3 data-i18n="sk.warn.title">{e(t("sk.warn.title"))}</h3>
+      <p data-i18n="sk.warn.text">{e(t("sk.warn.text"))}</p>
+    </div>
+  </div>
+</section>
+<section class="sec" id="licence">
+  <div class="wrap narrow">
+    <div class="lp-sample">
+      <h2 data-i18n="sk.lic.title">{e(t("sk.lic.title"))}</h2>
+      <p data-i18n="sk.lic.text">{e(t("sk.lic.text"))}</p>
+      <p><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Skill%20licence">{icon("mail")}{tx("sk.lic.cta")}</a></p>
+      <p class="sk-req" data-i18n="sk.req">{e(t("sk.req"))}</p>
+      <p>{dl}</p>
+    </div>
+  </div>
+</section>
+</main>
+""" + _tail_i18n()
+
+if not os.path.isfile(os.path.join(OUT, SC.SKILL_FILE)):
+    raise SystemExit("skill.html: src/static/" + SC.SKILL_FILE + " is missing")
+open(f"{OUT}/skill.html", "w", encoding="utf-8").write(skill_doc())
+print("written skill.html")
+
 # ShipOps and data-cleaning: Product/Service JSON-LD from the visible prices on those pages
 WA_URL = f"https://wa.me/{WA_NUMBER}"
 for _slug, _builder, *extra in (
@@ -1615,6 +1681,7 @@ _sitemap_pages = [
     ("", _today, "weekly", "1.0"),
     ("custom-template.html", _today, "monthly", "0.8"),
     ("landing-page.html", _today, "monthly", "0.9"),
+    ("skill.html", _today, "monthly", "0.9"),
     ("finnish-vat-calculator.html", _today, "monthly", "0.8"),
     ("dish-cost-menu-pricing.html", _today, "monthly", "0.8"),
     ("shop-inventory.html", _today, "monthly", "0.8"),

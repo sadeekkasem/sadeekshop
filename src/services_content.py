@@ -239,3 +239,53 @@ SIKKA_ONLY = True
 # SIKKA sales stopped (owner's decision 12.12.2026, 20:05 Helsinki): no visible link to sikka.me anywhere on the site.
 # Product data (the sikka links in products.json / the control panel) is kept. Set to False to bring the SIKKA links back.
 SIKKA_SALES_OFF = True
+
+# ---- Skill: the Windows spreadsheet & bookkeeping program (download page skill.html) ----
+SKILL_VERSION = "1.5.0"
+SKILL_FILE = "downloads/SkillSetup.exe"
+S.update({
+ "nav.skill": _d("برنامج Skill", "Skill program", "Skill-ohjelma"),
+ "sk.meta.title": _d("Skill — برنامج جداول ومحاسبة لويندوز | تحميل مجاني لمدة 30 يوماً",
+                     "Skill — spreadsheet and bookkeeping program for Windows | 30-day free download",
+                     "Skill — taulukko- ja kirjanpito-ohjelma Windowsille | 30 päivää maksutta"),
+ "sk.meta.desc": _d("Skill برنامج جداول ومحاسبة لويندوز بالعربية والإنجليزية والفنلندية: قيود، قوائم مالية رسمية، ALV، قراءة الفواتير. جرّبه مجاناً 30 يوماً.",
+                    "Skill is a spreadsheet and bookkeeping program for Windows in Arabic, English and Finnish: journal entries, official financial statements, ALV, invoice reading. Try it free for 30 days.",
+                    "Skill on taulukko- ja kirjanpito-ohjelma Windowsille arabiaksi, englanniksi ja suomeksi: viennit, viralliset tilinpäätösraportit, ALV, laskujen luku. Kokeile 30 päivää maksutta."),
+ "sk.kicker": _d("برنامج لويندوز", "Windows program", "Windows-ohjelma"),
+ "sk.title": _d("Skill — جداول ومحاسبة في برنامج واحد", "Skill — spreadsheets and bookkeeping in one program", "Skill — taulukot ja kirjanpito yhdessä ohjelmassa"),
+ "sk.lead": _d("برنامج يعمل على جهازك بدون إنترنت، بالعربية والإنجليزية والفنلندية. صُمّم للمحاسبة في فنلندا وللمستخدم العربي.",
+               "A program that runs on your computer without the internet, in Arabic, English and Finnish. Built for bookkeeping in Finland and for Arabic users.",
+               "Ohjelma toimii tietokoneellasi ilman internetiä, arabiaksi, englanniksi ja suomeksi. Tehty kirjanpitoon Suomessa ja arabiankielisille käyttäjille."),
+ "sk.cta": _d("تحميل Skill مجاناً", "Download Skill free", "Lataa Skill maksutta"),
+ "sk.meta": _d("ويندوز 10 و11 · 30 يوماً مجاناً", "Windows 10 and 11 · 30 days free", "Windows 10 ja 11 · 30 päivää maksutta"),
+ "sk.ver": _d("الإصدار", "Version", "Versio"),
+ "sk.shot": _d("Skill مع ملف المثال: جدول مبيعات ذكي وصفحات المحاسبة", "Skill with the sample file: a smart sales table and the bookkeeping sheets",
+               "Skill ja esimerkkitiedosto: älykäs myyntitaulukko ja kirjanpitosivut"),
+ "sk.feat.title": _d("ماذا يقدّم Skill؟", "What Skill does", "Mitä Skill tekee"),
+ "sk.f1": _d("جداول بأكثر من 200 دالة، ورسوم بيانية، وجداول محورية، وقوائم منسدلة.", "Sheets with 200+ functions, charts, pivot tables and drop-down lists.", "Taulukot yli 200 funktiolla, kaaviot, pivot-taulukot ja pudotusvalikot."),
+ "sk.f2": _d("محاسبة كاملة: دليل حسابات، قيود، دفتر أستاذ، ميزان مراجعة.", "Full bookkeeping: chart of accounts, journal, ledger, trial balance.", "Täysi kirjanpito: tilikartta, päiväkirja, pääkirja, koetase."),
+ "sk.f3": _d("إقفال السنة والقوائم المالية بالشكل الفنلندي الرسمي.", "Year-end closing and financial statements in the official Finnish format.", "Tilinpäätös ja raportit virallisessa suomalaisessa muodossa."),
+ "sk.f4": _d("ALV وكشف البنك وإرفاق الإيصالات بالقيود.", "ALV, bank statements and receipts attached to entries.", "ALV, tiliotteet ja kuitit liitettynä vienteihin."),
+ "sk.f5": _d("قراءة فواتير الشراء من Finvoice وPDF، وبالذكاء الاصطناعي بمفتاحك.", "Reads purchase invoices from Finvoice and PDF, and with AI using your own key.", "Lukee ostolaskut Finvoicesta ja PDF:stä sekä tekoälyllä omalla avaimellasi."),
+ "sk.f6": _d("يحفظ ملفاته بامتداد skill الخاص به، ويفتح ويحفظ CSV وxlsx.", "Its own .skill files, and opens and saves CSV and xlsx.", "Omat .skill-tiedostot, ja avaa ja tallentaa CSV- ja xlsx-tiedostoja."),
+ "sk.f7": _d("حفظ تلقائي كل دقيقة، ودليل استخدام وملف مثال داخل البرنامج.", "Saves automatically every minute, with a user guide and sample file inside.", "Tallentaa automaattisesti minuutin välein; ohje ja esimerkkitiedosto mukana."),
+ "sk.f8": _d("تحديثات تلقائية مجانية خلال مدة الترخيص.", "Free automatic updates during the licence.", "Ilmaiset automaattiset päivitykset lisenssin ajan."),
+ "sk.how.kicker": _d("التثبيت", "Install", "Asennus"),
+ "sk.how.title": _d("ثلاث خطوات", "Three steps", "Kolme vaihetta"),
+ "sk.how.1t": _d("حمّل الملف", "Download the file", "Lataa tiedosto"),
+ "sk.how.1d": _d("اضغط زر التحميل، فيُحفظ SkillSetup.exe في مجلد التنزيلات.", "Press the download button. SkillSetup.exe is saved in your Downloads folder.", "Paina latauspainiketta. SkillSetup.exe tallentuu Lataukset-kansioon."),
+ "sk.how.2t": _d("شغّل التثبيت", "Run the setup", "Käynnistä asennus"),
+ "sk.how.2d": _d("افتح الملف، واختر اللغة، ووافق على الشروط، ثم اضغط «تثبيت». لا يحتاج صلاحيات المسؤول.", "Open the file, choose the language, accept the terms and press Install. No admin rights needed.", "Avaa tiedosto, valitse kieli, hyväksy ehdot ja paina Asenna. Järjestelmänvalvojan oikeuksia ei tarvita."),
+ "sk.how.3t": _d("ابدأ العمل", "Start working", "Aloita"),
+ "sk.how.3d": _d("تجد Skill على سطح المكتب. أول 30 يوماً مجانية بالكامل.", "You find Skill on the desktop. The first 30 days are completely free.", "Skill löytyy työpöydältä. Ensimmäiset 30 päivää ovat täysin maksuttomia."),
+ "sk.warn.title": _d("إذا ظهرت رسالة «Windows protected your PC»", "If you see “Windows protected your PC”", "Jos näet ilmoituksen ”Windows suojasi tietokonettasi”"),
+ "sk.warn.text": _d("هذا يحدث مع البرامج الجديدة. اضغط «More info» ثم «Run anyway». الملف لا يرسل بياناتك إلى أي جهة.",
+                    "This happens with new programs. Press “More info” and then “Run anyway”. The program does not send your data anywhere.",
+                    "Näin käy uusien ohjelmien kanssa. Paina ”Lisätietoja” ja sitten ”Suorita silti”. Ohjelma ei lähetä tietojasi minnekään."),
+ "sk.lic.title": _d("الترخيص", "Licence", "Lisenssi"),
+ "sk.lic.text": _d("بعد 30 يوماً يبقى البرنامج يفتح ملفاتك للقراءة فقط. للمتابعة اشترِ مفتاح ترخيص سنوياً أو دائماً، يصلك بالبريد ويعمل بلا إنترنت.",
+                   "After 30 days the program still opens your files read-only. To continue, buy a yearly or lifetime licence key. It arrives by email and works offline.",
+                   "30 päivän jälkeen ohjelma avaa tiedostosi edelleen vain luku -tilassa. Jatka ostamalla vuosi- tai pysyvä lisenssiavain. Se tulee sähköpostilla ja toimii ilman internetiä."),
+ "sk.lic.cta": _d("اطلب مفتاح ترخيص", "Request a licence key", "Pyydä lisenssiavain"),
+ "sk.req": _d("يحتاج ويندوز 10 أو 11. لا يعمل على ماك أو الجوال.", "Requires Windows 10 or 11. Does not run on Mac or phones.", "Vaatii Windows 10:n tai 11:n. Ei toimi Macissa eikä puhelimessa."),
+})

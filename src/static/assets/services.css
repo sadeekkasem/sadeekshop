@@ -49,3 +49,12 @@
   .t-del{position:absolute;top:8px;inset-inline-end:6px}
 }
 .lp-gets .ic{color:var(--g5)}
+/* skill.html: Windows program download page */
+.sk-meta{color:rgba(255,255,255,.82);font-size:14px;margin-top:10px}
+.sk-shot{margin:0 0 28px;text-align:center}
+.sk-shot img{width:100%;height:auto;border-radius:var(--r);border:1px solid #dde3e0;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.sk-shot figcaption{font-size:13.5px;color:var(--muted,#5b6770);margin-top:8px}
+.sk-note{margin:26px auto 0;max-width:760px;background:#fff;border-inline-start:4px solid var(--y);border-radius:var(--r);padding:16px 20px}
+.sk-note h3{margin:0 0 6px;font-size:17px}
+.sk-note p{margin:0}
+.sk-req{font-size:14px;color:var(--muted,#5b6770)}
