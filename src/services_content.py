@@ -241,8 +241,11 @@ SIKKA_ONLY = True
 SIKKA_SALES_OFF = True
 
 # ---- Skill: the Windows spreadsheet & bookkeeping program (download page skill.html) ----
-SKILL_VERSION = "1.5.0"
-SKILL_FILE = "downloads/SkillSetup.exe"
+SKILL_VERSION = "1.5.0"   # shown until the page reads the live version from update.txt
+# The download always comes straight from the Skill update repository, so a new release is live here
+# the moment it is published there - no site change needed.
+SKILL_FILE = "https://github.com/sadeekkasem/skill-releases/raw/main/SkillSetup.exe"
+SKILL_UPDATE_TXT = "https://raw.githubusercontent.com/sadeekkasem/skill-releases/main/update.txt"
 S.update({
  "nav.skill": _d("برنامج Skill", "Skill program", "Skill-ohjelma"),
  "sk.meta.title": _d("Skill — برنامج جداول ومحاسبة لويندوز | تحميل مجاني لمدة 30 يوماً",

@@ -1602,7 +1602,7 @@ def skill_doc():
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "@id": url + "#app", "url": url,
           "name": "Skill", "description": t("sk.meta.desc"), "operatingSystem": "Windows 10, Windows 11",
           "applicationCategory": "BusinessApplication", "softwareVersion": SC.SKILL_VERSION,
-          "downloadUrl": SITE_URL + SC.SKILL_FILE, "inLanguage": ["ar", "en", "fi"],
+          "downloadUrl": SC.SKILL_FILE, "inLanguage": ["ar", "en", "fi"],
           "author": {"@type": "Person", "name": "Sadeek Trablsia", "email": EMAIL}}
     feats = "".join(f'<li>{icon("check","ic sm")}{tx(f"sk.f{n}")}</li>' for n in range(1, 9))
     steps = "".join(f'''<li class="step"><span class="step-n">{n}</span><span class="step-ic">{icon(ic)}</span><h3 data-i18n="sk.how.{n}t">{e(t(f"sk.how.{n}t"))}</h3><p data-i18n="sk.how.{n}d">{e(t(f"sk.how.{n}d"))}</p></li>'''
@@ -1619,7 +1619,7 @@ def skill_doc():
     <h1 data-i18n="sk.title">{e(t("sk.title"))}</h1>
     <p class="lead" data-i18n="sk.lead">{e(t("sk.lead"))}</p>
     <p>{dl}</p>
-    <p class="sk-meta"><span data-i18n="sk.ver">{e(t("sk.ver"))}</span> <bdi>{SC.SKILL_VERSION}</bdi> · <span data-i18n="sk.meta">{e(t("sk.meta"))}</span></p>
+    <p class="sk-meta"><span data-i18n="sk.ver">{e(t("sk.ver"))}</span> <bdi class="sk-v" data-src="{SC.SKILL_UPDATE_TXT}">{SC.SKILL_VERSION}</bdi> · <span data-i18n="sk.meta">{e(t("sk.meta"))}</span></p>
   </div>
 </section>
 <section class="sec">
@@ -1654,10 +1654,8 @@ def skill_doc():
   </div>
 </section>
 </main>
-""" + _tail_i18n()
+""" + _tail_i18n('<script src="assets/skill.js" defer></script>\n')
 
-if not os.path.isfile(os.path.join(OUT, SC.SKILL_FILE)):
-    raise SystemExit("skill.html: src/static/" + SC.SKILL_FILE + " is missing")
 open(f"{OUT}/skill.html", "w", encoding="utf-8").write(skill_doc())
 print("written skill.html")
 
