@@ -8,7 +8,7 @@ DATA = os.path.join(HERE, "products.json")
 IMAGES = os.path.join(HERE, "images")
 STATIC = os.path.join(HERE, "static")
 # Field (domain) of a product. Kept the old keys so existing products and the control panel keep working.
-CATS = {"acc", "stock", "hr", "clinic", "price", "shop", "ship", "home", "auto", "edu"}
+CATS = {"acc", "stock", "hr", "clinic", "price", "shop", "home", "auto", "edu"}
 # Product type (what the customer receives). Optional: defaults to excel, or n8n for the automation field.
 TYPES = {"excel", "gsheets", "web", "n8n", "custom"}
 def default_type(cat): return "n8n" if cat == "auto" else "excel"

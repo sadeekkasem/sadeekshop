@@ -199,7 +199,7 @@ code.u{display:block;direction:ltr;text-align:left;background:var(--bg);border:1
           <option value="acc">المحاسبة والضرائب</option><option value="stock">المبيعات والمخزون</option>
           <option value="hr">الرواتب والموارد البشرية</option><option value="clinic">العيادات والصحة</option>
           <option value="price">المطاعم والتسعير</option><option value="shop">المتاجر والتجارة الإلكترونية</option>
-          <option value="ship">الشحن والحوالات</option><option value="home">الميزانية الشخصية والأسرة</option>
+          <option value="home">الميزانية الشخصية والأسرة</option>
           <option value="auto">التسويق والنشر</option><option value="edu">التعليم والتدريب</option>
         </select></div>
     </div>
@@ -303,7 +303,7 @@ code.u{display:block;direction:ltr;text-align:left;background:var(--bg);border:1
 var SB_URL="https://opauvtpuiqrywpsgcorv.supabase.co";
 var SB_KEY="sb_publishable_FqN53bpc23Le9WVCuUnc5g_ZQQTqnDD";
 var BUCKET="paid-files";
-var CATS={acc:"المحاسبة والضرائب",stock:"المبيعات والمخزون",hr:"الرواتب والموارد البشرية",clinic:"العيادات والصحة",price:"المطاعم والتسعير",shop:"المتاجر والتجارة الإلكترونية",ship:"الشحن والحوالات",home:"الميزانية الشخصية والأسرة",auto:"التسويق والنشر",edu:"التعليم والتدريب"};
+var CATS={acc:"المحاسبة والضرائب",stock:"المبيعات والمخزون",hr:"الرواتب والموارد البشرية",clinic:"العيادات والصحة",price:"المطاعم والتسعير",shop:"المتاجر والتجارة الإلكترونية",home:"الميزانية الشخصية والأسرة",auto:"التسويق والنشر",edu:"التعليم والتدريب"};
 var TYPES={excel:"ملفات Excel",gsheets:"Google Sheets",web:"قوالب مواقع",n8n:"أتمتة n8n",custom:"خدمات حسب الطلب"};
 var HAS_TYPE=true; /* becomes false if the database has no product_type column yet (see docs/categories.sql) */
 var STATUS={"new":"جديد",paid:"مدفوع",delivered:"سُلّم",refunded:"مُسترد",cancelled:"ملغى"};
@@ -701,10 +701,10 @@ $("aTest").addEventListener("click",async function(){
 
 /* ---------- publish prep: ZIP + ready texts for every store (no AI yet) ---------- */
 var TYPE_EN={excel:"Excel Template",gsheets:"Google Sheets Template",web:"Website Template",n8n:"n8n Automation Workflow",custom:"Custom Service"};
-var CAT_EN={acc:"Accounting & Tax",stock:"Sales & Inventory",hr:"Payroll & HR",clinic:"Clinic & Healthcare",price:"Restaurant & Pricing",shop:"Online Store",ship:"Shipping & Remittance",home:"Personal Budget",auto:"Marketing Automation",edu:"Education & Training"};
+var CAT_EN={acc:"Accounting & Tax",stock:"Sales & Inventory",hr:"Payroll & HR",clinic:"Clinic & Healthcare",price:"Restaurant & Pricing",shop:"Online Store",home:"Personal Budget",auto:"Marketing Automation",edu:"Education & Training"};
 var CAT_TAGS={acc:["accounting","bookkeeping","tax tracker"],stock:["inventory tracker","sales tracker","stock management"],hr:["payroll template","hr template","employee tracker"],
   clinic:["clinic management","healthcare","medical template"],price:["restaurant","food cost","menu pricing"],shop:["online store","ecommerce","shop template"],
-  ship:["shipping","logistics","remittance"],home:["budget planner","personal finance","family budget"],auto:["marketing","social media","automation"],edu:["education","teacher resource","training"]};
+  home:["budget planner","personal finance","family budget"],auto:["marketing","social media","automation"],edu:["education","teacher resource","training"]};
 function kindOf(p,web){var t=p.product_type||(p.category==="auto"?"n8n":"excel");return t==="web"?(web==="html"?"html":"elementor"):t;}
 var KIND={
   excel:{tags:["excel template","spreadsheet","excel"],req_ar:"Microsoft Excel 2016 أو أحدث (أو Microsoft 365)",req_en:"Microsoft Excel 2016 or newer (or Microsoft 365)",

@@ -326,7 +326,7 @@ def header(pre, cur=""):
 STRIP = "".join(f"<span>{tx(k)}</span>" for k in ("strip.1","strip.2","strip.3","strip.4","strip.5","strip.6"))
 # Two filter rows: product type, then field. Only values that have at least one product are shown.
 TYPE_ORDER = ["excel", "gsheets", "web", "n8n", "custom"]
-CAT_ORDER = ["acc", "stock", "hr", "clinic", "price", "shop", "ship", "home", "auto", "edu"]
+CAT_ORDER = ["acc", "stock", "hr", "clinic", "price", "shop", "home", "auto", "edu"]
 _types = [c for c in TYPE_ORDER if any(p["type"] == c for p in PRODUCTS)]
 _cats = [c for c in CAT_ORDER if any(p["cat"] == c for p in PRODUCTS)]
 def _chips(kind, keys, prefix, all_key):

@@ -49,7 +49,6 @@ T = {
  "filter.clinic": dict(ar="العيادات والصحة", en="Clinics & health", fi="Klinikat ja terveys"),
  "filter.price": dict(ar="المطاعم والتسعير", en="Restaurants & pricing", fi="Ravintolat ja hinnoittelu"),
  "filter.shop": dict(ar="المتاجر والتجارة الإلكترونية", en="Shops & e-commerce", fi="Kaupat ja verkkokauppa"),
- "filter.ship": dict(ar="الشحن والحوالات", en="Shipping & transfers", fi="Rahti ja rahansiirrot"),
  "filter.home": dict(ar="الميزانية الشخصية والأسرة", en="Personal & family budget", fi="Oma ja perheen budjetti"),
  "filter.auto": dict(ar="التسويق والنشر", en="Marketing & posting", fi="Markkinointi ja julkaisu"),
  "filter.edu": dict(ar="التعليم والتدريب", en="Education & training", fi="Koulutus"),
