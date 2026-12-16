@@ -25,6 +25,7 @@ if SIKKA_OFF:
         _p["sikka"] = ""  # in memory only: products.json and the control panel keep their SIKKA links
 import catalog
 import b2ai
+import seo as SEO
 catalog.prepare_assets(OUT)
 SITE_URL = "https://www.skillpostapp.com/"
 L = "ar"
@@ -964,6 +965,10 @@ def product_jsonld(p, url, img):
     node["url"] = url
     node["image"] = img
     node["brand"] = {"@type": "Brand", "name": "SkillPostApp"}
+    if free_ok(p):  # during the free offer the file is free to download right now
+        node["offers"]["price"] = 0
+        node["offers"]["availability"] = b2ai.IN_STOCK
+        node["offers"]["priceValidUntil"] = "2027-01-10"
     crumbs = {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "SkillPostApp", "item": SITE_URL},
         {"@type": "ListItem", "position": 2, "name": node["name"], "item": url}]}
@@ -975,8 +980,14 @@ def product_doc(p):
     url = SITE_URL + slug
     name_k, ben_k = f"p.{pid}.name", f"p.{pid}.ben"
     img = SITE_URL + f"assets/img/{pid}-800.webp"
-    title = f"{t(name_k)} | SkillPostApp"
     T[f"pp.{pid}.title"] = {l: f"{T[name_k][l]} | SkillPostApp" for l in ("ar", "en", "fi")}
+    if pid in SEO.TITLE:  # Arabic search title: says "قالب Excel" + what the file does
+        T[f"pp.{pid}.title"]["ar"] = f"{SEO.TITLE[pid]} | SkillPostApp"
+    title = T[f"pp.{pid}.title"][L] if L in T[f"pp.{pid}.title"] else f"{t(name_k)} | SkillPostApp"
+    desc_k = f"pp.{pid}.desc"
+    T[desc_k] = dict(T[ben_k])
+    if pid in SEO.DESC:
+        T[desc_k]["ar"] = SEO.DESC[pid]
     soon, dl, buy_url, buy_via = b2ai.commerce(p, buy_link)
     pr = price(p["price"])
     if dl:
@@ -1021,15 +1032,15 @@ def product_doc(p):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="pp.{pid}.title">{e(title)}</title>
-<meta name="description" content="{e(t(ben_k))}" data-i18n-content="{ben_k}">
+<meta name="description" content="{e(t(desc_k))}" data-i18n-content="{desc_k}">
 <meta name="theme-color" content="#0e5a35">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="SkillPostApp">
 <meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(t(ben_k))}">
+<meta property="og:description" content="{e(t(desc_k))}">
 <meta property="og:image" content="{img}">
 <meta property="og:url" content="{url}">
-<meta property="product:price:amount" content="{p['price']}"><meta property="product:price:currency" content="EUR">
+<meta property="product:price:amount" content="{0 if free_ok(p) else p['price']}"><meta property="product:price:currency" content="EUR">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
