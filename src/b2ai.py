@@ -147,30 +147,15 @@ def offers_from_plans(html, cur_map=("$", "USD"), euro_map=("€", "EUR")):
         offers.append({"@type": "Offer", "name": name, "price": price_n, "priceCurrency": cur, "availability": IN_STOCK})
     return offers
 
-# Digital files: delivered instantly by download, no physical shipping, returns not accepted
-# (same as the FAQ and terms). Countries = main markets; Google needs explicit codes.
+# Digital files: no shipping details or return policy in the schema. Those fields are for physical
+# goods in Google Shopping (merchant listings), and Shopping does not take digital downloads. Without them
+# the products still qualify for normal product results (name, price, availability) in Google Search.
 MARKETS = ["FI", "SE", "DE", "NL", "GB", "US", "SA", "AE", "KW", "QA", "BH", "OM", "JO", "EG", "IQ", "LB", "MA", "DZ", "TN"]
 BRAND = {"@type": "Brand", "name": "SkillPostApp"}
 
 
 def digital_offer_extras():
-    return {
-        "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": "EUR"},
-            "shippingDestination": [{"@type": "DefinedRegion", "addressCountry": c} for c in MARKETS],
-            "deliveryTime": {
-                "@type": "ShippingDeliveryTime",
-                "handlingTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"},
-                "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"},
-            },
-        },
-        "hasMerchantReturnPolicy": {
-            "@type": "MerchantReturnPolicy",
-            "applicableCountry": MARKETS,
-            "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
-        },
-    }
+    return {}
 
 
 def inject_jsonld(html, obj):
