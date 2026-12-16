@@ -169,21 +169,6 @@ for card in vis:
                 err(f"{card['id']}: free offer url {offer.get('url')!r} != {expected!r}")
 
 # Service pages
-ship = load("shipops-sales.html")
-slds = jsonlds(ship)
-if not slds:
-    err("shipops-sales.html has no JSON-LD")
-else:
-    n = slds[0]
-    if "SoftwareApplication" not in types(n) and "Product" not in types(n) and "Service" not in types(n):
-        err(f"shipops type {n.get('@type')}")
-    offers = n.get("offers") or []
-    vis_p = re.findall(r'<div class="p">(15\$|150\$)</div>', ship)
-    if {o.get("price") for o in offers} != {15, 150}:
-        err(f"shipops offer prices { [o.get('price') for o in offers] }")
-    if any(o.get("priceCurrency") != "USD" for o in offers):
-        err("shipops currency should be USD")
-
 clean = load("data-cleaning.html")
 clds = jsonlds(clean)
 if not clds:
@@ -224,7 +209,7 @@ if about:
     # exclude nav leftovers if any; main should be enough
     if len(vis_text) < 500:
         err(f"about.html visible main text is {len(vis_text)} chars, need >500")
-    for needle in ("Sadeek Trablsia", "فنلندا", "Excel", "ShipOps", "SkillPostApp"):
+    for needle in ("Sadeek Trablsia", "فنلندا", "Excel", "SkillPostApp"):
         if needle not in about:
             err(f"about.html missing {needle}")
     if "assistant.js" not in about:

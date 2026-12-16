@@ -1,5 +1,5 @@
 /* SkillPostApp help widget. Rule-based answers from assets/assistant-kb.json (built from the same product
-   catalog and ShipOps page as the site cards). Prices, availability and buy links are read from that
+   catalog as the site cards). Prices, availability and buy links are read from that
    catalog at runtime, not from stored answer text. Learned Q&A from the questions sheet is merged live.
    The widget never reveals a template password. Unanswered questions stay in this tab except a short
    scrubbed note to the questions sheet. */
@@ -10,8 +10,8 @@
   var KB = null, root = document.documentElement;
   var U = {
     ar:{title:"مساعد SkillPostApp",sub:"أسئلة القوالب والشراء والتواصل",open:"مساعدة",close:"إغلاق",ph:"اكتب سؤالك…",send:"إرسال",
-      hi:"أهلًا بك في SkillPostApp! اسألني عن القوالب والأسعار وروابط الشراء، الدفع والتحميل، نظام ShipOps، أو طلب قالب خاص.",
-      chips:["ما القوالب المتوفرة؟","كيف أدفع وأستلم الملف؟","ShipOps","قالب خاص","الحاسبة المجانية","تواصل"],
+      hi:"أهلًا بك في SkillPostApp! اسألني عن القوالب والأسعار وروابط الشراء، الدفع والتحميل، أو طلب قالب خاص.",
+      chips:["ما القوالب المتوفرة؟","كيف أدفع وأستلم الملف؟","قالب خاص","الحاسبة المجانية","تواصل"],
       unknown:"لا أملك إجابة مؤكدة على هذا السؤال، ولا أريد أن أخمّن. راسلنا على واتساب أو بالإيميل وسنرد عليك.",
       pwq:"كلمة السر (إن وُجدت) تصلك مع الملف بعد الشراء، ضمن ملف التعليمات. إذا فقدتها تواصل معنا على واتساب مع رقم الطلب ونساعدك.",
       pre:"مرحبا، سؤالي: ",subj:"سؤال من موقع SkillPostApp",
@@ -19,15 +19,14 @@
       list:"القوالب المتوفرة حاليًا ({n}):",listEnd:"اكتب اسم القالب أو كلمة منه (مثل فواتير، مخزون، رواتب) لتحصل على السعر ورابط الشراء.",
       price:"السعر",buy:"اشترِ من",langs:"لغات الملف",found:"وجدت هذه القوالب:",
       pay:"الشراء والتحميل:\n• الدفع آمن عبر Payhip أو Etsy (أو سكة SIKKA لبعض القوالب).\n• هي ملفات رقمية: بعد الدفع يظهر رابط التحميل فورًا ويصلك بالبريد، ولا يُشحن أي شيء.",
-      ship:"ShipOps نظام لإدارة مكاتب الشحن والحوالات والتحصيل، يعمل من المتصفح بدون تنصيب.",plans:"الأسعار",more:"التفاصيل",
-      shipSub:"الاشتراك يتم عبر واتساب.",
+      plans:"الأسعار",more:"التفاصيل",
       custom:"لم تجد القالب المناسب؟ نصمم لك قالب Excel حسب طلبك. أرسل طلبك من صفحة القالب الخاص.",customBtn:"اطلب قالبًا خاصًا",
       free:"الحاسبة المجانية:",freeBtn:"حمّلها مجانًا",
       thanks:"العفو! إذا احتجت أي شيء آخر اسألني.",
       L:{ar:"عربي",en:"إنجليزي",fi:"فنلندي"}},
     en:{title:"SkillPostApp help",sub:"Templates, buying and contact",open:"Help",close:"Close",ph:"Type your question…",send:"Send",
-      hi:"Welcome to SkillPostApp! Ask about templates, prices and buy links, payment and download, ShipOps, or a custom template.",
-      chips:["Which templates do you have?","How do I pay and get the file?","ShipOps","Custom template","Free calculator","Contact"],
+      hi:"Welcome to SkillPostApp! Ask about templates, prices and buy links, payment and download, or a custom template.",
+      chips:["Which templates do you have?","How do I pay and get the file?","Custom template","Free calculator","Contact"],
       unknown:"I don't have a confirmed answer to that and won't guess. Please message us on WhatsApp or by email and we'll get back to you.",
       pwq:"The password (if a file has one) comes with the file after purchase, in the instructions. If you lost it, message us on WhatsApp with your order number and we'll help.",
       pre:"Hi, my question: ",subj:"Question from the SkillPostApp website",
@@ -35,15 +34,14 @@
       list:"Templates available now ({n}):",listEnd:"Type a template name or a word from it (e.g. invoice, stock, payroll) to get the price and buy link.",
       price:"Price",buy:"Buy on",langs:"File languages",found:"I found these templates:",
       pay:"Buying and download:\n• Pay securely on Payhip or Etsy (some templates also on SIKKA).\n• These are digital files: after payment the download link appears at once and is emailed to you. Nothing is shipped.",
-      ship:"ShipOps is a browser-based system for shipping, remittance and collection offices. No installation needed.",plans:"Pricing",more:"Details",
-      shipSub:"Subscriptions are arranged on WhatsApp.",
+      plans:"Pricing",more:"Details",
       custom:"Can't find the right template? We can build an Excel template around your needs. Send a request on the custom template page.",customBtn:"Request a custom template",
       free:"Free calculator:",freeBtn:"Download free",
       thanks:"You're welcome! Ask me anything else.",
       L:{ar:"Arabic",en:"English",fi:"Finnish"}},
     fi:{title:"SkillPostApp-apu",sub:"Pohjat, ostaminen ja yhteys",open:"Apua",close:"Sulje",ph:"Kirjoita kysymys…",send:"Lähetä",
-      hi:"Tervetuloa SkillPostAppiin! Kysy pohjista, hinnoista ja ostolinkeistä, maksusta ja latauksesta, ShipOpsista tai omasta pohjasta.",
-      chips:["Mitä pohjia on?","Miten maksan ja saan tiedoston?","ShipOps","Oma pohja","Ilmainen laskuri","Yhteys"],
+      hi:"Tervetuloa SkillPostAppiin! Kysy pohjista, hinnoista ja ostolinkeistä, maksusta ja latauksesta tai omasta pohjasta.",
+      chips:["Mitä pohjia on?","Miten maksan ja saan tiedoston?","Oma pohja","Ilmainen laskuri","Yhteys"],
       unknown:"Minulla ei ole varmaa vastausta tähän, enkä arvaa. Lähetä viesti WhatsAppissa tai sähköpostilla, niin vastaamme.",
       pwq:"Salasana (jos tiedostossa on) tulee tiedoston mukana oston jälkeen ohjeissa. Jos se on hukassa, lähetä WhatsApp-viesti tilausnumerolla.",
       pre:"Hei, kysymykseni: ",subj:"Kysymys SkillPostApp-sivustolta",
@@ -51,8 +49,7 @@
       list:"Saatavilla olevat pohjat ({n}):",listEnd:"Kirjoita pohjan nimi tai sana siitä (esim. lasku, varasto, palkka) saadaksesi hinnan ja ostolinkin.",
       price:"Hinta",buy:"Osta",langs:"Tiedoston kielet",found:"Löysin nämä pohjat:",
       pay:"Ostaminen ja lataus:\n• Maksa turvallisesti Payhipissä tai Etsyssä (osa myös SIKKAssa).\n• Digitaalisia tiedostoja: latauslinkki näkyy heti maksun jälkeen ja tulee sähköpostiin. Mitään ei lähetetä postitse.",
-      ship:"ShipOps on selaimessa toimiva järjestelmä lähetys-, rahansiirto- ja perintätoimistoille.",plans:"Hinnat",more:"Lisätiedot",
-      shipSub:"Tilaus sovitaan WhatsAppissa.",
+      plans:"Hinnat",more:"Lisätiedot",
       custom:"Etkö löytänyt sopivaa? Teemme Excel-pohjan tarpeidesi mukaan. Lähetä pyyntö oman pohjan sivulla.",customBtn:"Tilaa oma pohja",
       free:"Ilmainen laskuri:",freeBtn:"Lataa ilmaiseksi",
       thanks:"Ole hyvä! Kysy lisää milloin vain.",
@@ -79,7 +76,6 @@
   var KW = {
     pwq:["كلمه","سر","باسورد","باسوورد","مرور","رمز","قفل","مقفل","password","passcode","pass","pwd","locked","unlock","salasana","lukittu"],
     contact:["تواصل","اتواصل","واتساب","واتس","وتساب","ايميل","بريد","رقم","موظف","انسان","شخص","تلفون","هاتف","contact","whatsapp","email","mail","phone","human","person","agent","support","yhteys","yhteystiedot","sahkoposti"],
-    ship:["shipops","شيب","شحن","حوالات","تحصيل","مكتب","مكاتب","بوالص","بوليصه","اشتراك","shipping","office","remittance","courier","subscription","lahetys","toimisto"],
     custom:["خاص","حسب","طلب","مخصص","تصميم","custom","bespoke","tailor","request","made","oma","tilaa","tilaustyo"],
     free:["مجاني","مجانا","مجانيه","حاسبه","ببلاش","free","calculator","ilmainen","laskuri"],
     pay:["دفع","ادفع","الدفع","بطاقه","فيزا","باي","بال","تحميل","احمل","استلم","استلام","يوصل","يصل","توصيل","تنزيل","pay","payment","paypal","card","download","deliver","delivery","receive","get","file","maksu","maksaa","lataus","ladata","toimitus"],
@@ -103,7 +99,6 @@
     if (res.length && res[0].s >= 1.6) res = res.filter(function(r){ return r.s >= res[0].s - .5; });
     return res.slice(0,4).map(function(r){ return r.p; });
   }
-  var PLAN = {en:{"شهري":"monthly","سنوي":"yearly"}, fi:{"شهري":"kuukausi","سنوي":"vuosi"}};
   function money(p,l){
     if (!p) return l==="en" ? "Free" : (l==="fi" ? "Ilmainen" : "مجاني");
     var t = l==="en" ? "€"+p : p+" €";
@@ -157,11 +152,6 @@
     if (best.pids) ps = KB.products.filter(function(p){ return best.pids.some(function(x){ return p.id.indexOf(x) === 0; }); });
     if (best.plang) ps = KB.products.filter(function(p){ return best.plang === "*" || p.langs.indexOf(best.plang) >= 0; });
     text = dropStaleAvail(text, ps);
-    if (best.live === "shipops") {
-      var sp = shipPlansText(l);
-      if (sp) text = (text ? text.replace(/\s*$/, "") + "\n" : "") + sp;
-      if (KB.shipops && KB.shipops.url) lk = lk.concat([{t:u.more+" ShipOps", h:KB.shipops.url}]);
-    }
     if (best.plang) { text += "\n" + ps.map(function(p){ return "• "+p.name[l]+" — "+priceLabel(p,l); }).join("\n"); }
     else if (ps.length) { var parts = ps.map(function(p){ return prodText(p,l,u); });
       text += "\n\n" + parts.map(function(x){ return x.text; }).join("\n\n");
@@ -180,14 +170,6 @@
       .replace(/\s*\(tulossa pian\)/gi, "")
       .replace(/[ \t]{2,}/g, " ").replace(/\s+([.])/g, "$1").trim();
   }
-  function shipPlansText(l){
-    var s = KB.shipops;
-    if (!s || !s.plans || !s.plans.length) return "";
-    return U[l].plans + ": " + s.plans.map(function(p){
-      var name = (PLAN[l] && PLAN[l][p.name]) || p.name;
-      return name + " " + p.price + p.cur + (p.tag ? " (" + p.tag + ")" : "");
-    }).join(" · ");
-  }
   function prodText(p,l,u){
     var langs = p.langs.map(function(x){ return u.L[x]; }).join("، ".charAt(l==="ar"?0:1) === "،" ? "، " : ", ");
     return {text:"• "+p.name[l]+"\n"+u.price+": "+priceLabel(p,l)+"  ·  "+u.langs+": "+langs+"\n"+p.desc[l],
@@ -204,11 +186,6 @@
     var S = {}; Object.keys(KW).forEach(function(k){ S[k] = score(qt, KW[k]); });
     if (S.pwq >= .8 && /سر|باسو|مرور|رمز|قفل|pass|pwd|lock|salasana|lukit/.test(n)) return {text:u.pwq, links:contactLinks(u)};
     var pm = productMatches(qt.concat(qt.slice(1).map(function(w,i){ return qt[i]+w; }).filter(function(w){ return w.length>=8; })));
-    if (S.ship >= .8 && (/shipops|شيب/.test(n) || S.ship >= 1.6)) {
-      var s = KB.shipops; if (!s) return {text:u.unknown, links:contactLinks(u)};
-      var t = u.ship + "\n" + shipPlansText(l) + (s.pay && l==="ar" ? "\n" + s.pay : "") + "\n" + u.shipSub;
-      return {text:t, links:[{t:u.more+" ShipOps", h:s.url}].concat(contactLinks(u).slice(0,1))};
-    }
     if (S.free >= .8 && KB.free) return {text:u.free+" "+(KB.free.title[l]||"")+"\n"+(KB.free.text[l]||""), links:[{t:u.freeBtn, h:KB.free.url}]};
     if (S.custom >= .8 && (!pm.length || S.custom >= 1.6 || /custom|خاص|مخصص/.test(n))) return {text:u.custom+(KB.custom.reply?"\n"+KB.custom.reply[l]:""), links:[{t:u.customBtn, h:KB.custom.url}].concat(contactLinks(u).slice(0,1))};
     if (pm.length) {

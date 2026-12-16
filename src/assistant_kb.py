@@ -8,7 +8,7 @@ import json, os, re, glob, html
 WHATSAPP = "https://wa.me/358402550588"
 # Google Sheet "SkillPostApp - أسئلة الزبائن" web app: POST = save an unanswered question, GET = answered rows only.
 QUESTIONS_URL = "https://script.google.com/macros/s/AKfycbxMZXB-2sbMleIstdHsEfI4Dg95wlTbVvpGoNUMB4hMVvRJIfjDK8kiilXR99q4_Juv/exec"
-SKIP_PAGES = {"admin.html", "shipops.html", "dashboard.html", "demo-restaurant.html", "checkout.html"}  # admin tool and the full-screen app iframe
+SKIP_PAGES = {"admin.html", "dashboard.html", "demo-restaurant.html", "checkout.html"}  # admin tool and the full-screen app iframe
 
 def _text(s):
     return html.unescape(re.sub(r"<[^>]+>", " ", s or "")).strip()
@@ -19,23 +19,6 @@ def _page_info(path):
     d = re.search(r'<meta name="description" content="([^"]*)"', raw)
     return raw, (_text(m.group(1)) if m else ""), (html.unescape(d.group(1)) if d else "")
 
-def _shipops(out):
-    p = os.path.join(out, "shipops-sales.html")
-    if not os.path.exists(p):
-        return None
-    raw, title, desc = _page_info(p)
-    plans = []
-    for m in re.finditer(
-            r'<div class="plan[^"]*">(?:\s*<span class="tag">(.*?)</span>)?\s*<h3>(.*?)</h3>\s*<div class="p">\s*([\d.,]+)\s*([$€])',
-            raw, re.S):
-        item = {"name": _text(m.group(2)), "price": m.group(3), "cur": m.group(4)}
-        if m.group(1):
-            item["tag"] = _text(m.group(1))
-        plans.append(item)
-    pay = re.search(r'class="note"><b>[^<]*</b>(.*?)</p>', raw, re.S)
-    feats = [_text(h) for h in re.findall(r'<ul class="fgrid">(.*?)</ul>', raw, re.S)[0:1] for h in re.findall(r"<h3>(.*?)</h3>", h)] if 'class="fgrid"' in raw else []
-    return {"url": "shipops-sales.html", "title": title, "desc": desc, "plans": plans,
-            "pay": _text(pay.group(1)) if pay else "", "features": feats}
 
 def _sheet_answers():
     """Answers sadeek wrote in the questions sheet. Fail-safe: offline or error -> []."""
@@ -74,7 +57,7 @@ def _learned():
             raise SystemExit(f"src/assistant-learned.json entry {i}: needs keywords and an answer in ar, en and fi")
         links = [{"t": l["t"], "h": l["h"]} for l in en.get("links", []) if isinstance(l, dict) and l.get("h")]
         item = {"kw": kw, "a": {l: ans[l] for l in ("ar", "en", "fi")}, "links": links}
-        for k in ("id", "handoff", "contact", "pids", "plang", "ctx", "live"):  # pids: product cards from the live catalog; live=shipops: prices from the sales page
+        for k in ("id", "handoff", "contact", "pids", "plang", "ctx", "live"):  # pids: product cards from the live catalog
             if en.get(k):
                 item[k] = en[k]
         res.append(item)
@@ -130,7 +113,6 @@ def build(out, PRODUCTS, T, FREE, EMAIL, PAYHIP_STORE, ETSY_SHOP, SIKKA_SHOP):
         "free": {"url": FREE["url"], "title": T.get("free.title"), "text": T.get("free.text")},
         "custom": {"url": "custom-template.html", "title": T.get("req.title"), "lead": T.get("req.lead"),
                    "reply": T.get("req.how.2d")},
-        "shipops": _shipops(out),
         "learned": [dict(x, links=[l for l in x.get("links", []) if "sikka." not in l["h"].lower()]) if not SIKKA_SHOP else x
                     for x in _learned()] + _sheet_answers(),  # no SIKKA store link while SIKKA sales are stopped
         "qurl": QUESTIONS_URL,

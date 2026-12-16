@@ -283,7 +283,6 @@ def header(pre, cur=""):
         <a href="articles.html" data-i18n="nav.articles">{e(t("nav.articles"))}</a>
         <a href="excel-functions.html" data-i18n="nav.functions">{e(t("nav.functions"))}</a>
         <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
-        <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
         <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
         <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
         <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
@@ -304,7 +303,6 @@ def header(pre, cur=""):
       <a href="articles.html" data-i18n="nav.articles">{e(t("nav.articles"))}</a>
       <a href="excel-functions.html" data-i18n="nav.functions">{e(t("nav.functions"))}</a>
       <a href="about.html" data-i18n="nav.about">{e(t("nav.about"))}</a>
-      <a href="shipops-sales.html" data-i18n="nav.shipops">{e(t("nav.shipops"))}</a>
       <a href="data-cleaning.html" data-i18n="nav.dataclean">{e(t("nav.dataclean"))}</a>
       <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
       <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
@@ -1659,10 +1657,9 @@ def skill_doc():
 open(f"{OUT}/skill.html", "w", encoding="utf-8").write(skill_doc())
 print("written skill.html")
 
-# ShipOps and data-cleaning: Product/Service JSON-LD from the visible prices on those pages
+# data-cleaning: Service JSON-LD from the visible prices on that page
 WA_URL = f"https://wa.me/{WA_NUMBER}"
 for _slug, _builder, *extra in (
-    ("shipops-sales.html", b2ai.shipops_jsonld, WA_URL),
     ("data-cleaning.html", b2ai.cleaning_jsonld, EMAIL),
 ):
     _path = os.path.join(OUT, _slug)
@@ -1671,7 +1668,7 @@ for _slug, _builder, *extra in (
     if not _ld.get("offers"):
         raise SystemExit(f"{_slug}: could not read plan prices for JSON-LD")
     open(_path, "w", encoding="utf-8").write(b2ai.inject_jsonld(_raw, _ld))
-print("written JSON-LD on shipops-sales.html and data-cleaning.html")
+print("written JSON-LD on data-cleaning.html")
 
 import datetime
 _today = datetime.date.today().isoformat()
@@ -1683,7 +1680,6 @@ _sitemap_pages = [
     ("finnish-vat-calculator.html", _today, "monthly", "0.8"),
     ("dish-cost-menu-pricing.html", _today, "monthly", "0.8"),
     ("shop-inventory.html", _today, "monthly", "0.8"),
-    ("shipops-sales.html", _today, "monthly", "0.8"),
     ("data-cleaning.html", _today, "monthly", "0.8"),
     ("about.html", _today, "monthly", "0.7"),
     ("privacy.html", _today, "yearly", "0.4"),
@@ -1693,11 +1689,10 @@ _sitemap_pages += [(page_of(_p["id"]), _today, "monthly", "0.9") for _p in PRODU
 _sitemap_pages += [("excel-functions.html", _today, "weekly", "0.8")] + [("excel-" + _f["slug"] + ".html", _today, "monthly", "0.8") for _f in FUNCTIONS]
 _sitemap_pages += [("articles.html", _today, "weekly", "0.8")] + [("article-" + _a["slug"] + ".html", _a["date"], "monthly", "0.8") for _a in ARTICLES]
 open(f"{OUT}/sitemap.xml", "w", encoding="utf-8").write(b2ai.sitemap_xml(SITE_URL, _today, _sitemap_pages))
-_ship_html = open(os.path.join(OUT, "shipops-sales.html"), encoding="utf-8").read()
 _clean_html = open(os.path.join(OUT, "data-cleaning.html"), encoding="utf-8").read()
 open(f"{OUT}/llms.txt", "w", encoding="utf-8").write(b2ai.llms_text(
     PRODUCTS, T, SITE_URL, EMAIL, WA_NUMBER, PAYHIP_STORE, ETSY_SHOP, SIKKA_SHOP, buy_link,
-    shipops_html=_ship_html, cleaning_html=_clean_html))
+    cleaning_html=_clean_html))
 print("written sitemap.xml and llms.txt")
 
 # ---------- SkillPostApp help widget: knowledge file built from the content above ----------

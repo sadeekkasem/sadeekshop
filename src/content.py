@@ -154,7 +154,6 @@ for p in PRODUCTS:
 REQ_TYPES = ["acc", "inv", "stock", "dash", "data", "web", "other"]
 T.update({
  "nav.custom": dict(ar="اطلب قالب خاص", en="Custom template", fi="Oma mallipohja"),
- "nav.shipops": dict(ar="نظام الشحن", en="Shipping system", fi="Lähetysjärjestelmä"),
  "nav.dataclean": dict(ar="تنظيف الملفات", en="File cleaning", fi="Tiedostojen siivous"),
  "nav.web": dict(ar="تصميم مواقع", en="Web design", fi="Verkkosivut"),
  "web.kicker": dict(ar="تصميم مواقع", en="Web design", fi="Verkkosivujen suunnittelu"),
@@ -376,9 +375,9 @@ T.update({
                           en="For questions or help after a purchase, contact us using the email or WhatsApp shown at the bottom of this page.",
                           fi="Kysymyksiä tai apua oston jälkeen saat sivun alareunassa olevalla sähköpostilla tai WhatsAppilla."),
  "legal.terms.s6.t": dict(ar="خدمات أخرى", en="Other services", fi="Muut palvelut"),
- "legal.terms.s6.d": dict(ar="بعض الخدمات، مثل نظام ShipOps أو تصميم قالب حسب الطلب، تُتفق مباشرة وتفاصيلها على صفحاتها الخاصة.",
-                          en="Some services, such as the ShipOps system or a custom-designed template, are arranged directly, and their details are on their own pages.",
-                          fi="Jotkin palvelut, kuten ShipOps-järjestelmä tai räätälöity pohja, sovitaan suoraan, ja niiden tiedot ovat omilla sivuillaan."),
+ "legal.terms.s6.d": dict(ar="بعض الخدمات، مثل تصميم قالب حسب الطلب، تُتفق مباشرة وتفاصيلها على صفحاتها الخاصة.",
+                          en="Some services, such as a custom-designed template, are arranged directly, and their details are on their own pages.",
+                          fi="Jotkin palvelut, kuten räätälöity pohja, sovitaan suoraan, ja niiden tiedot ovat omilla sivuillaan."),
 })
 
 T.update({
@@ -402,9 +401,9 @@ T.update({
                          en="We offer ready-made Excel templates for shops, mini-markets, restaurants and small businesses, including Finnish sole traders (toiminimi). The templates cover bookkeeping and Finnish VAT (ALV at 25.5%, 13.5%, 10% and 0%), stock, invoices, payroll, pricing and expense tracking. Some templates are available in Arabic, English and Finnish; Arabic editions run right-to-left. They are ordinary .xlsx files with no macros. They are tools for organising and tracking your figures, not tax or legal advice.",
                          fi="Tarjoamme valmiita Excel-pohjia kaupoille, marketeille, ravintoloille ja pienyrityksille, myös suomalaisille toiminimiyrittäjille. Pohjat kattavat kirjanpidon ja Suomen ALV:n (kannat 25,5 %, 13,5 %, 10 % ja 0 %), varaston, laskutuksen, palkat, hinnoittelun ja kulujen seurannan. Osa pohjista on arabiaksi, englanniksi ja suomeksi; arabiankieliset versiot ovat oikealta vasemmalle. Ne ovat tavallisia .xlsx-tiedostoja ilman makroja. Ne ovat välineitä lukujen järjestämiseen ja seurantaan, eivät vero- tai oikeudellista neuvontaa."),
  "about.page.s3.t": dict(ar="خدمات أخرى", en="Other services", fi="Muut palvelut"),
- "about.page.s3.d": dict(ar="بالإضافة إلى القوالب الجاهزة نقدّم خدمة تنظيف وتحليل ملفات ⁦Excel⁩ و⁦CSV⁩ المحاسبية، ونظام ⁦ShipOps⁩ لإدارة مكاتب الشحن والحوالات والتحصيل، وتصميم قالب ⁦Excel⁩ أو موقع حسب الطلب. تفاصيل كل خدمة وأسعارها على صفحتها الخاصة.",
-                         en="Besides ready-made templates, we offer an accounting file-cleaning and analysis service for Excel and CSV files, ShipOps for managing shipping offices, remittances and collections, and custom Excel templates or websites made to order. Each service has its own page with details and prices.",
-                         fi="Valmiiden pohjien lisäksi tarjoamme kirjanpitotiedostojen siivous- ja analyysipalvelua Excel- ja CSV-tiedostoille, ShipOps-järjestelmän rahtitoimistojen, rahalähetysten ja perinnän hallintaan, sekä tilauksesta tehtäviä Excel-pohjia tai verkkosivuja. Kunkin palvelun tiedot ja hinnat ovat sen omalla sivulla."),
+ "about.page.s3.d": dict(ar="بالإضافة إلى القوالب الجاهزة نقدّم خدمة تنظيف وتحليل ملفات ⁦Excel⁩ و⁦CSV⁩ المحاسبية، وتصميم قالب ⁦Excel⁩ أو موقع حسب الطلب. تفاصيل كل خدمة وأسعارها على صفحتها الخاصة.",
+                         en="Besides ready-made templates, we offer an accounting file-cleaning and analysis service for Excel and CSV files, and custom Excel templates or websites made to order. Each service has its own page with details and prices.",
+                         fi="Valmiiden pohjien lisäksi tarjoamme kirjanpitotiedostojen siivous- ja analyysipalvelua Excel- ja CSV-tiedostoille sekä tilauksesta tehtäviä Excel-pohjia tai verkkosivuja. Kunkin palvelun tiedot ja hinnat ovat sen omalla sivulla."),
  "about.page.s4.t": dict(ar="كيف يتم الشراء", en="How to buy", fi="Miten ostetaan"),
  "about.page.s4.d": dict(ar="الشراء يتم عبر متاجر خارجية: ⁦Payhip⁩ و⁦Etsy⁩ و⁦SIKKA⁩ و⁦Gumroad⁩. هذا الموقع لا يستلم المدفوعات ولا يعالج بيانات البطاقة. بعد الدفع يصلك الملف الرقمي مباشرة من المتجر الذي اشتريت منه.",
                          en="Purchases are completed on third-party stores: Payhip, Etsy, SIKKA and Gumroad. This site does not take payments or process card details. After payment you receive the digital file directly from the store you bought from.",
