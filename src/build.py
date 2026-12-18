@@ -1613,7 +1613,7 @@ def skill_doc():
           "applicationCategory": "BusinessApplication", "softwareVersion": SC.SKILL_VERSION,
           "downloadUrl": SC.SKILL_FILE, "inLanguage": ["ar", "en", "fi"],
           "author": {"@type": "Person", "name": "Sadeek Trablsia", "email": EMAIL}}
-    feats = "".join(f'<li>{icon("check","ic sm")}{tx(f"sk.f{n}")}</li>' for n in range(1, 11))
+    feats = "".join(f'<li>{icon("check","ic sm")}{tx(f"sk.f{n}")}</li>' for n in range(1, 12))
     steps = "".join(f'''<li class="step"><span class="step-n">{n}</span><span class="step-ic">{icon(ic)}</span><h3 data-i18n="sk.how.{n}t">{e(t(f"sk.how.{n}t"))}</h3><p data-i18n="sk.how.{n}d">{e(t(f"sk.how.{n}d"))}</p></li>'''
                     for n, ic in zip(range(1, 4), ["download", "shield", "check"]))
     dl = f'<a class="btn btn-yellow btn-lg" href="{SC.SKILL_FILE}" download>{icon("download")}{tx("sk.cta")}</a>'

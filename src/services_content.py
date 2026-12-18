@@ -241,7 +241,7 @@ SIKKA_ONLY = True
 SIKKA_SALES_OFF = True
 
 # ---- Skill: the Windows spreadsheet & bookkeeping program (download page skill.html) ----
-SKILL_VERSION = "1.6.0"   # shown until the page reads the live version from update.txt
+SKILL_VERSION = "1.8.0"   # shown until the page reads the live version from update.txt
 # The download always comes straight from the Skill update repository, so a new release is live here
 # the moment it is published there - no site change needed.
 SKILL_FILE = "https://github.com/sadeekkasem/skill-releases/raw/main/SkillSetup.exe"
@@ -278,6 +278,9 @@ S.update({
  "sk.f10": _d("حالة إقفال الشهر: ما بقي من قيود وإيصالات وبنك وموعد ALV قبل الإقفال.",
               "Month-close status: what is left in entries, receipts, bank and the ALV deadline before closing.",
               "Kuukauden sulkemisen tila: mitä vienneistä, kuiteista, pankista ja ALV-määräajasta on jäljellä ennen sulkemista."),
+ "sk.f11": _d("فواتير إلكترونية: Peppol الأوروبية بأي عملة ولغة، وFinvoice الفنلندية — كل ملف يُفحص على المخطط الرسمي قبل الحفظ.",
+              "E-invoices: European Peppol in any currency and language, and Finnish Finvoice — every file is checked against the official schema before saving.",
+              "Verkkolaskut: eurooppalainen Peppol millä tahansa valuutalla ja kielellä sekä suomalainen Finvoice — jokainen tiedosto tarkistetaan virallista skeemaa vasten ennen tallennusta."),
  "sk.f8": _d("تحديثات تلقائية مجانية خلال مدة الترخيص.", "Free automatic updates during the licence.", "Ilmaiset automaattiset päivitykset lisenssin ajan."),
  "sk.how.kicker": _d("التثبيت", "Install", "Asennus"),
  "sk.how.title": _d("ثلاث خطوات", "Three steps", "Kolme vaihetta"),
