@@ -241,7 +241,7 @@ SIKKA_ONLY = True
 SIKKA_SALES_OFF = True
 
 # ---- Skill: the Windows spreadsheet & bookkeeping program (download page skill.html) ----
-SKILL_VERSION = "1.5.0"   # shown until the page reads the live version from update.txt
+SKILL_VERSION = "1.6.0"   # shown until the page reads the live version from update.txt
 # The download always comes straight from the Skill update repository, so a new release is live here
 # the moment it is published there - no site change needed.
 SKILL_FILE = "https://github.com/sadeekkasem/skill-releases/raw/main/SkillSetup.exe"
@@ -272,6 +272,12 @@ S.update({
  "sk.f5": _d("قراءة فواتير الشراء من Finvoice وPDF، وبالذكاء الاصطناعي بمفتاحك.", "Reads purchase invoices from Finvoice and PDF, and with AI using your own key.", "Lukee ostolaskut Finvoicesta ja PDF:stä sekä tekoälyllä omalla avaimellasi."),
  "sk.f6": _d("يحفظ ملفاته بامتداد skill الخاص به، ويفتح ويحفظ CSV وxlsx.", "Its own .skill files, and opens and saves CSV and xlsx.", "Omat .skill-tiedostot, ja avaa ja tallentaa CSV- ja xlsx-tiedostoja."),
  "sk.f7": _d("حفظ تلقائي كل دقيقة، ودليل استخدام وملف مثال داخل البرنامج.", "Saves automatically every minute, with a user guide and sample file inside.", "Tallentaa automaattisesti minuutin välein; ohje ja esimerkkitiedosto mukana."),
+ "sk.f9": _d("تحليل مالي: توقّع الأشهر القادمة، الفعلي مقابل الموازنة مع تعليق لكل فرق، وفحص أخطاء المعادلات.",
+              "Financial analysis: forecast the coming months, actual vs budget with a comment on every variance, and a check for formula mistakes.",
+              "Talousanalyysi: tulevien kuukausien ennuste, toteuma vs. budjetti kommentteineen ja kaavavirheiden tarkistus."),
+ "sk.f10": _d("حالة إقفال الشهر: ما بقي من قيود وإيصالات وبنك وموعد ALV قبل الإقفال.",
+              "Month-close status: what is left in entries, receipts, bank and the ALV deadline before closing.",
+              "Kuukauden sulkemisen tila: mitä vienneistä, kuiteista, pankista ja ALV-määräajasta on jäljellä ennen sulkemista."),
  "sk.f8": _d("تحديثات تلقائية مجانية خلال مدة الترخيص.", "Free automatic updates during the licence.", "Ilmaiset automaattiset päivitykset lisenssin ajan."),
  "sk.how.kicker": _d("التثبيت", "Install", "Asennus"),
  "sk.how.title": _d("ثلاث خطوات", "Three steps", "Kolme vaihetta"),
