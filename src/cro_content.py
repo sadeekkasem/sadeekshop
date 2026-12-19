@@ -1,0 +1,37 @@
+# -*- coding: utf-8 -*-
+"""Mobile and conversion texts (sadeek, 19 Dec 2026): price next to the free/buy button, sticky phone bar,
+"details" link on every card, copy buttons on the request forms. Arabic, English and Finnish.
+
+Lines that need sadeek's answer are kept as None: a None line is not printed on the site.
+When he answers, put the confirmed text in place of None (all three languages) and build again."""
+
+def _d(ar, en, fi): return {"ar": ar, "en": en, "fi": fi}
+
+# Show the regular price, crossed out, beside the free button while the offer runs.
+# (On 12 Dec 2026 the price was hidden during the offer; on 19 Dec sadeek asked for the price to be clear near the button.)
+# False = back to the 12 Dec behaviour (price hidden during the offer).
+SHOW_PRICE_IN_OFFER = True
+
+# --- waiting for sadeek's answer: not printed while None ---
+# What the free download is: the full template, or a limited version?
+#   proposal if full:    _d("تحميل النسخة الكاملة من القالب، بكل أوراقه ومعادلاته.", "The full template, with all its sheets and formulas.", "Koko pohja, kaikki välilehdet ja kaavat.")
+OFFER_SCOPE = None
+# What happens after 10 Jan 2027 (does the downloaded file keep working? what is the price then?)
+#   proposal:            _d("بعد ‎10/1/2027 يعود السعر إلى 5 € ويبقى الملف الذي حمّلته يعمل عندك.", ...)
+OFFER_AFTER = None
+
+S = {
+ "deal.was":   _d("السعر المعتاد", "Regular price", "Normaalihinta"),
+ "deal.now":   _d("مجاني الآن", "Free now", "Nyt ilmainen"),
+ "card.more":  _d("التفاصيل والصور", "Details & screenshots", "Lisätiedot ja kuvat"),
+ "sticky.free": _d("تحميل مجاني", "Free download", "Lataa ilmaiseksi"),
+ "lp.sticky":  _d("اطلب صفحتك", "Order your page", "Tilaa sivusi"),
+ "req.copy.text":  _d("انسخ نص الطلب", "Copy the request", "Kopioi pyyntö"),
+ "req.copy.email": _d("انسخ البريد", "Copy the email address", "Kopioi osoite"),
+ "req.copy.done":  _d("تم النسخ ✓", "Copied ✓", "Kopioitu ✓"),
+ "req.copy.hint":  _d("يمكنك لصق الطلب في أي تطبيق بريد وإرساله إلى العنوان أعلاه.",
+                      "You can paste the request into any email app and send it to the address above.",
+                      "Voit liittää pyynnön mihin tahansa sähköpostisovellukseen ja lähettää sen yllä olevaan osoitteeseen."),
+}
+if OFFER_SCOPE: S["deal.scope"] = OFFER_SCOPE
+if OFFER_AFTER: S["deal.after"] = OFFER_AFTER
