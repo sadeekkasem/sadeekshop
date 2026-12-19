@@ -510,3 +510,8 @@ s.was bdi{-webkit-text-fill-color:currentColor;background:none}
   .has-sticky body{padding-bottom:76px}
   .has-sticky .sa-btn{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+.lp-terms{margin-top:24px;padding:18px 20px;border:1.5px solid var(--g5);border-radius:16px;background:var(--g0)}
+.lp-terms h3{margin:0 0 10px;font-size:19px;font-weight:900;color:var(--g8)}
+.lp-terms ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lp-terms li{display:flex;gap:8px;align-items:flex-start;font-weight:700;color:var(--ink);line-height:1.6}
+.lp-terms .ic{flex:none;width:18px;height:18px;margin-top:4px;color:var(--g6)}

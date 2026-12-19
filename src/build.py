@@ -1584,7 +1584,9 @@ def landing_doc():
     ld = {"@context": "https://schema.org", "@type": "Service", "@id": url + "#service", "url": url,
           "name": t("lp.title"), "description": t("lp.meta.desc"), "serviceType": "Landing page design",
           "areaServed": "FI", "availableLanguage": ["ar", "en", "fi"],
-          "provider": {"@type": "Person", "name": "Sadeek Trablsia", "email": EMAIL}}
+          "provider": {"@type": "Person", "name": "Sadeek Trablsia", "email": EMAIL},
+          "offers": {"@type": "Offer", "priceCurrency": "EUR", "price": CRO.LP_PRICE_FROM,
+                     "priceSpecification": {"@type": "PriceSpecification", "minPrice": CRO.LP_PRICE_FROM, "priceCurrency": "EUR"}}}
     gets = "".join(f'<li>{icon("check","ic sm")}{tx(f"lp.g{n}")}</li>' for n in range(1, 6))
     steps = "".join(f'''<li class="step"><span class="step-n">{n}</span><span class="step-ic">{icon(ic)}</span><h3 data-i18n="lp.how.{n}t">{e(t(f"lp.how.{n}t"))}</h3><p data-i18n="lp.how.{n}d">{e(t(f"lp.how.{n}d"))}</p></li>'''
                     for n, ic in zip(range(1, 4), ["mail", "receipt", "check"]))
@@ -1605,6 +1607,10 @@ def landing_doc():
   <div class="wrap narrow">
     <div class="sec-head"><h2 data-i18n="lp.get.title">{e(t("lp.get.title"))}</h2></div>
     <ul class="ticks lp-gets">{gets}</ul>
+    <div class="lp-terms" id="price">
+      <h3 data-i18n="lp.terms.title">{e(t("lp.terms.title"))}</h3>
+      <ul>{"".join(f'<li>{icon(ic,"ic sm")}{tx("lp.terms."+k)}</li>' for k, ic in (("price","receipt"),("time","check"),("rev","check")))}</ul>
+    </div>
   </div>
 </section>
 <section class="sec sec-tint" id="how">

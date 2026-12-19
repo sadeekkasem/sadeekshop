@@ -26,7 +26,21 @@ OFFER_AFTER = _d("بعد \u206610/1/2027\u2069 يعود سعر القالب إل
                  "After 10 Jan 2027 the template is back at €5 with its payment link, and the file you downloaded keeps working.",
                  "10.1.2027 jälkeen pohjan hinta on taas 5 € ja maksulinkki palaa; lataamasi tiedosto toimii edelleen.")
 
+# Landing-page service terms, agreed by sadeek 19.12.2026.
+LP_PRICE_FROM = 49      # €, one page in one language
+LP_EXTRA_LANG = 15      # € per extra language
+
 S = {
+ "lp.terms.title": _d("السعر والمدة", "Price and timing", "Hinta ja aikataulu"),
+ "lp.terms.price": _d("السعر يبدأ من 49 € لصفحة واحدة بلغة واحدة، وتُضاف 15 € لكل لغة إضافية.",
+                      "From €49 for one page in one language, +€15 for each extra language.",
+                      "Alkaen 49 € yhdestä sivusta yhdellä kielellä, +15 € jokaisesta lisäkielestä."),
+ "lp.terms.time":  _d("التسليم خلال 3–5 أيام عمل بعد استلام النصوص والصور والاتفاق على التفاصيل.",
+                      "Delivery in 3–5 working days after I receive your texts and photos and we agree on the details.",
+                      "Toimitus 3–5 arkipäivässä, kun olen saanut tekstit ja kuvat ja olemme sopineet yksityiskohdista."),
+ "lp.terms.rev":   _d("جولتا تعديل مشمولتان في السعر، وأي تعديل بعدهما نتفق على سعره.",
+                      "Two rounds of changes are included; anything after that we price together first.",
+                      "Kaksi muutoskierrosta sisältyy hintaan; niiden jälkeiset muutokset hinnoitellaan erikseen."),
  "deal.was":   _d("السعر المعتاد", "Regular price", "Normaalihinta"),
  "deal.now":   _d("مجاني الآن", "Free now", "Nyt ilmainen"),
  "card.more":  _d("التفاصيل والصور", "Details & screenshots", "Lisätiedot ja kuvat"),
