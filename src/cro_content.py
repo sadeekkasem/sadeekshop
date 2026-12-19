@@ -18,7 +18,10 @@ SHOW_PRICE_IN_OFFER = True
 OFFER_SCOPE = None
 # What happens after 10 Jan 2027 (does the downloaded file keep working? what is the price then?)
 #   proposal:            _d("بعد ‎10/1/2027 يعود السعر إلى 5 € ويبقى الملف الذي حمّلته يعمل عندك.", ...)
-OFFER_AFTER = None
+# Confirmed by sadeek 19.12.2026: after 10.1.2027 every template is back at 5 € with its payment link.
+OFFER_AFTER = _d("بعد \u206610/1/2027\u2069 يعود سعر القالب إلى 5 € مع رابط الدفع.",
+                 "After 10 Jan 2027 the template is back at €5, with its payment link.",
+                 "10.1.2027 jälkeen pohjan hinta on taas 5 €, ja maksulinkki palaa.")
 
 S = {
  "deal.was":   _d("السعر المعتاد", "Regular price", "Normaalihinta"),
