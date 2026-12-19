@@ -239,6 +239,9 @@ SIKKA_ONLY = True
 # SIKKA sales stopped (owner's decision 12.12.2026, 20:05 Helsinki): no visible link to sikka.me anywhere on the site.
 # Product data (the sikka links in products.json / the control panel) is kept. Set to False to bring the SIKKA links back.
 SIKKA_SALES_OFF = True
+# sadeek 19.12.2026: the stop is only for the free offer. After 10.1.2027 every template is sold again through its SIKKA link,
+# by itself: the first build after the end date (the hourly one) brings the links back. False = keep them off after the offer too.
+SIKKA_BACK_AFTER_OFFER = True
 
 # ---- Skill: the Windows spreadsheet & bookkeeping program (download page skill.html) ----
 SKILL_VERSION = "1.8.0"   # shown until the page reads the live version from update.txt

@@ -15,13 +15,16 @@ SHOW_PRICE_IN_OFFER = True
 # --- waiting for sadeek's answer: not printed while None ---
 # What the free download is: the full template, or a limited version?
 #   proposal if full:    _d("تحميل النسخة الكاملة من القالب، بكل أوراقه ومعادلاته.", "The full template, with all its sheets and formulas.", "Koko pohja, kaikki välilehdet ja kaavat.")
-OFFER_SCOPE = None
+# Confirmed by sadeek 19.12.2026: the free download is the full template.
+OFFER_SCOPE = _d("التحميل المجاني هو القالب كاملًا، بكل أوراقه ومعادلاته.",
+                 "The free download is the full template, with all its sheets and formulas.",
+                 "Ilmainen lataus on koko pohja, kaikkine välilehtineen ja kaavoineen.")
 # What happens after 10 Jan 2027 (does the downloaded file keep working? what is the price then?)
 #   proposal:            _d("بعد ‎10/1/2027 يعود السعر إلى 5 € ويبقى الملف الذي حمّلته يعمل عندك.", ...)
 # Confirmed by sadeek 19.12.2026: after 10.1.2027 every template is back at 5 € with its payment link.
-OFFER_AFTER = _d("بعد \u206610/1/2027\u2069 يعود سعر القالب إلى 5 € مع رابط الدفع.",
-                 "After 10 Jan 2027 the template is back at €5, with its payment link.",
-                 "10.1.2027 jälkeen pohjan hinta on taas 5 €, ja maksulinkki palaa.")
+OFFER_AFTER = _d("بعد \u206610/1/2027\u2069 يعود سعر القالب إلى 5 € مع رابط الدفع، والملف الذي حمّلته يبقى يعمل عندك.",
+                 "After 10 Jan 2027 the template is back at €5 with its payment link, and the file you downloaded keeps working.",
+                 "10.1.2027 jälkeen pohjan hinta on taas 5 € ja maksulinkki palaa; lataamasi tiedosto toimii edelleen.")
 
 S = {
  "deal.was":   _d("السعر المعتاد", "Regular price", "Normaalihinta"),

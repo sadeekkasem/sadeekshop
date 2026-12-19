@@ -19,7 +19,13 @@ if SC.SIKKA_ONLY:
         _p["primary"] = "sikka"
         if not _p.get("sikka") and not _p.get("download"):
             _p["status"] = "soon"
-SIKKA_OFF = bool(getattr(SC, "SIKKA_SALES_OFF", False))
+def _offer_running():
+    if os.environ.get("FREE_OFFER") == "0":
+        return False
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return FO.is_on(os.environ.get("FREE_OFFER_TODAY") or datetime.now(ZoneInfo("Europe/Helsinki")).date().isoformat())
+SIKKA_OFF = bool(getattr(SC, "SIKKA_SALES_OFF", False)) and (_offer_running() or not getattr(SC, "SIKKA_BACK_AFTER_OFFER", False))
 if SIKKA_OFF:
     SIKKA_SHOP = ""  # no SIKKA store link in the hero, the footer, JSON-LD sameAs, llms.txt or the assistant
     for _p in PRODUCTS:
