@@ -38,6 +38,26 @@
     return "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   }
   window.buildRequestMailto = buildMailto;
+  // Copy buttons: for phones where no email app opens (webmail only). Text = address, subject and the same body as the email.
+  function copy(text) {
+    var ok = document.getElementById("reqCopyOk");
+    function done() { if (ok) { ok.hidden = false; setTimeout(function(){ ok.hidden = true; }, 2500); } }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, function(){ legacy(text); done(); }); }
+    else { legacy(text); done(); }
+  }
+  function legacy(text) {
+    var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (x) {} document.body.removeChild(ta);
+  }
+  f.addEventListener("click", function(ev){
+    var b = ev.target.closest && ev.target.closest("[data-copy]");
+    if (!b) return;
+    ev.preventDefault();
+    if (b.getAttribute("data-copy") === "email") { copy(EMAIL); return; }
+    if (!check()) return;
+    var m = buildMailto(), q = m.split("?")[1] || "", sp = new URLSearchParams(q);
+    copy(EMAIL + "\n" + (sp.get("subject") || "") + "\n\n" + (sp.get("body") || "").replace(/\r\n/g, "\n"));
+  });
   try {
     var qt = new URLSearchParams(location.search).get("type"), sel = f.elements.type;
     if (qt && sel && sel.options) { for (var i = 0; i < sel.options.length; i++) { if (sel.options[i].value === qt) { sel.value = qt; break; } } }

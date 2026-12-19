@@ -8,6 +8,8 @@ import services_content as SC
 T.update(SC.S)
 import offer_content as FO
 T.update(FO.S)
+import cro_content as CRO
+T.update(CRO.S)
 REQ_TYPES.insert(REQ_TYPES.index("other"), "landing")
 if SC.SIKKA_ONLY:
     PAYHIP_STORE = ETSY_SHOP = ""  # no Payhip/Etsy links anywhere on the site
@@ -17,7 +19,13 @@ if SC.SIKKA_ONLY:
         _p["primary"] = "sikka"
         if not _p.get("sikka") and not _p.get("download"):
             _p["status"] = "soon"
-SIKKA_OFF = bool(getattr(SC, "SIKKA_SALES_OFF", False))
+def _offer_running():
+    if os.environ.get("FREE_OFFER") == "0":
+        return False
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return FO.is_on(os.environ.get("FREE_OFFER_TODAY") or datetime.now(ZoneInfo("Europe/Helsinki")).date().isoformat())
+SIKKA_OFF = bool(getattr(SC, "SIKKA_SALES_OFF", False)) and (_offer_running() or not getattr(SC, "SIKKA_BACK_AFTER_OFFER", False))
 if SIKKA_OFF:
     SIKKA_SHOP = ""  # no SIKKA store link in the hero, the footer, JSON-LD sameAs, llms.txt or the assistant
     for _p in PRODUCTS:
@@ -107,11 +115,28 @@ def free_ok(p):
         return False
     return bool(p.get("site")) or (os.environ.get("FREE_OFFER_PREVIEW_ALL") == "1" and bool(p.get("sikka") or p.get("_sikka_saved")))
 
+def was_price(p):
+    """Regular price, crossed out, shown during the offer (CRO.SHOW_PRICE_IN_OFFER). Empty when the product has no price."""
+    if not (CRO.SHOW_PRICE_IN_OFFER and p.get("price")):
+        return ""
+    pr = price(p["price"])
+    return f"<s class=\"was\"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></s>"
+
 def offer_block(p):
     if not free_ok(p):
         return ""
-    return (f'<div class="offer" data-offer><button type="button" class="btn btn-free" data-free-open="{e(p["id"])}">'
-            f'{icon("download")}{tx("offer.btn")}</button><p class="offer-note">{tx("offer.note")}</p></div>')
+    deal = ""
+    wp = was_price(p)
+    if wp:
+        deal = f'<p class="offer-price">{tx("deal.was")} {wp} <b>{tx("deal.now")}</b></p>'
+    extra = "".join(f'<p class="offer-fact">{icon("check","ic sm")}{tx(k)}</p>' for k in ("deal.scope", "deal.after") if k in T)
+    return (f'<div class="offer" data-offer>{deal}<button type="button" class="btn btn-free" data-free-open="{e(p["id"])}">'
+            f'{icon("download")}{tx("offer.btn")}</button><p class="offer-note">{tx("offer.note")}</p>{extra}</div>')
+
+def sticky_bar(inner, watch):
+    """Phone-only bar at the bottom with the page's main button. Hidden while `watch` (a CSS selector of the main buttons) is on screen."""
+    return f'<div class="m-sticky" id="mSticky" data-watch="{e(watch)}" hidden>{inner}</div>'
+
 
 def held(p):
     """During the offer the buy buttons of a template that has the free download are held back (sadeek, Dec 12 2026): hidden, no link, not clickable.
@@ -223,10 +248,10 @@ def card(p, i):
         media = f'<a class="card-media" href="{e(dl)}" download tabindex="-1" aria-hidden="true">\n    {media_img}\n    {tags_html}\n  </a>'
         action = f'<a class="btn btn-dl" href="{e(dl)}" download>{icon("download")}{tx("card.download")}</a>'
     elif soon or not buy_url:
-        media = f'<div class="card-media">\n    {media_img}\n    {tags_html}\n  </div>'
+        media = f'<a class="card-media" href="{page_of(pid)}" tabindex="-1" aria-hidden="true">\n    {media_img}\n    {tags_html}\n  </a>'
         action = (f'<span class="btn btn-soon" aria-disabled="true">{tx("card.soon")}</span>' + notify_btn(p)) if soon else ''
     elif held(p):
-        media = f'<div class="card-media">\n    {media_img}\n    {tags_html}\n  </div>'
+        media = f'<a class="card-media" href="{page_of(pid)}" tabindex="-1" aria-hidden="true">\n    {media_img}\n    {tags_html}\n  </a>'
         action = hold(f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}<small class="via">{buy_via}</small></a>')
     else:
         media = f'<a class="card-media" href="{e(buy_url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">\n    {media_img}\n    {tags_html}\n  </a>'
@@ -253,6 +278,7 @@ def card(p, i):
     <ul class="langs">{langs}</ul>
     <h3 class="card-title"><a href="{page_of(pid)}" data-i18n="p.{pid}.name">{e(t(f"p.{pid}.name"))}</a></h3>
     <p class="card-text" data-i18n="p.{pid}.ben">{e(t(f"p.{pid}.ben"))}</p>
+    <a class="card-more" href="{page_of(pid)}">{tx("card.more")}{icon("arrow","ic sm")}</a>
     <div class="card-foot">
       <div class="price"{' data-hold' if held(p) else ''}><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div>
       <div class="actions">
@@ -758,6 +784,8 @@ req_doc = f'''<!doctype html>
       <button class="btn btn-primary btn-lg" type="submit">{icon("arrow","ic flip")}{tx("req.submit")}</button>
       <p class="f-ok" id="reqOk" role="status" data-i18n="req.ok" hidden>{e(t("req.ok"))}</p>
       <p class="f-fallback"><span data-i18n="req.fallback">{e(t("req.fallback"))}</span> <a href="mailto:{EMAIL}"><bdi>{EMAIL}</bdi></a></p>
+      <div class="f-copy" id="reqCopy"><button type="button" class="btn btn-demo btn-sm" data-copy="text">{icon("copy")}{tx("req.copy.text")}</button><button type="button" class="btn btn-demo btn-sm" data-copy="email">{icon("copy")}{tx("req.copy.email")}</button><span class="f-copy-ok" id="reqCopyOk" role="status" hidden data-i18n="req.copy.done">{e(t("req.copy.done"))}</span></div>
+      <p class="f-note f-copy-hint" data-i18n="req.copy.hint">{e(t("req.copy.hint"))}</p>
     </form>
   </div>
 </section>
@@ -974,6 +1002,23 @@ def product_jsonld(p, url, img):
         {"@type": "ListItem", "position": 2, "name": node["name"], "item": url}]}
     return {"@context": "https://schema.org", "@graph": [node, crumbs]}
 
+def pp_sticky(p, soon, dl, buy_url, buy_via, pr):
+    """Phone bar on a product page: the same main action as the page (free download during the offer, else buy / download)."""
+    name = f'<span class="ms-name" data-i18n="p.{p["id"]}.name">{e(t("p."+p["id"]+".name"))}</span>'
+    if free_ok(p):
+        wp = was_price(p)
+        inner = (f'<div class="ms-info">{name}<span class="ms-price">{wp} <b>{tx("deal.now")}</b></span></div>'
+                 f'<button type="button" class="btn btn-free" data-free-open="{e(p["id"])}">{icon("download")}{tx("sticky.free")}</button>')
+        return sticky_bar(inner, "[data-main-cta], .pp-info .offer, .fo-dlg[open], #reviews, .foot").replace('class="m-sticky"', 'class="m-sticky" data-offer', 1)
+    if dl:
+        btn = f'<a class="btn btn-dl" href="{e(dl)}" download>{icon("download")}{tx("card.download")}</a>'
+    elif soon or not buy_url or held(p):
+        return ""
+    else:
+        btn = f'<a class="btn btn-buy" href="{e(buy_url)}" target="_blank" rel="noopener">{icon("cart")}{tx("card.buy")}</a>'
+    inner = f'<div class="ms-info">{name}<span class="ms-price"><bdi data-price=\'{json.dumps(pr)}\'>{pr[L]}</bdi></span></div>{btn}'
+    return sticky_bar(inner, "[data-main-cta], .foot")
+
 def product_doc(p):
     pid = p["id"]
     slug = page_of(pid)
@@ -1069,7 +1114,7 @@ def product_doc(p):
       <p class="lead" data-i18n="{ben_k}">{e(t(ben_k))}</p>
       <div class="pp-row">{tx("pp.langs","b")}<ul class="langs">{langs}</ul></div>
       <div class="pp-row"{' data-hold' if held(p) else ''}>{tx("pp.price","b")}<div class="price"><bdi data-price='{json.dumps(pr)}'>{pr[L]}</bdi></div></div>
-      <div class="actions pp-actions">{try_btn}{action}</div>
+      <div class="actions pp-actions" data-main-cta>{try_btn}{action}</div>
       {offer_block(p)}
       {('<div class="stores-alt"'+(' data-hold' if held(p) else '')+'>'+tx("card.also","span","also")+" ".join(others)+'</div>') if others else ''}
       <p class="pp-custom">{tx("pp.customq")} <a href="custom-template.html">{tx("pp.customa")}</a></p>
@@ -1080,11 +1125,13 @@ def product_doc(p):
 {reviews_section()}
 <section class="sec"><div class="wrap"><h2 class="pp-h2">{tx("pp.more")}</h2><div class="pp-rels">{rel_html}</div></div></section>
 </main>
+{pp_sticky(p, soon, dl, buy_url, buy_via, pr)}
 {FOOT}
 {offer_dialog()}
 <script>window.I18N={json.dumps(T, ensure_ascii=False, separators=(",",":")).replace("</","<\\/")};</script>
 <script src="assets/app.js" defer></script>
 <script src="assets/track.js" defer></script>
+<script src="assets/sticky.js" defer></script>
 {offer_head(pid)[1]}
 </body>
 </html>
@@ -1537,7 +1584,9 @@ def landing_doc():
     ld = {"@context": "https://schema.org", "@type": "Service", "@id": url + "#service", "url": url,
           "name": t("lp.title"), "description": t("lp.meta.desc"), "serviceType": "Landing page design",
           "areaServed": "FI", "availableLanguage": ["ar", "en", "fi"],
-          "provider": {"@type": "Person", "name": "Sadeek Trablsia", "email": EMAIL}}
+          "provider": {"@type": "Person", "name": "Sadeek Trablsia", "email": EMAIL},
+          "offers": {"@type": "Offer", "priceCurrency": "EUR", "price": CRO.LP_PRICE_FROM,
+                     "priceSpecification": {"@type": "PriceSpecification", "minPrice": CRO.LP_PRICE_FROM, "priceCurrency": "EUR"}}}
     gets = "".join(f'<li>{icon("check","ic sm")}{tx(f"lp.g{n}")}</li>' for n in range(1, 6))
     steps = "".join(f'''<li class="step"><span class="step-n">{n}</span><span class="step-ic">{icon(ic)}</span><h3 data-i18n="lp.how.{n}t">{e(t(f"lp.how.{n}t"))}</h3><p data-i18n="lp.how.{n}d">{e(t(f"lp.how.{n}d"))}</p></li>'''
                     for n, ic in zip(range(1, 4), ["mail", "receipt", "check"]))
@@ -1551,13 +1600,17 @@ def landing_doc():
     <p class="eyebrow" data-i18n="lp.kicker">{e(t("lp.kicker"))}</p>
     <h1 data-i18n="lp.title">{e(t("lp.title"))}</h1>
     <p class="lead" data-i18n="lp.lead">{e(t("lp.lead"))}</p>
-    <p><a class="btn btn-yellow btn-lg" href="#request">{icon("mail")}{tx("lp.cta")}</a></p>
+    <p data-main-cta><a class="btn btn-yellow btn-lg" href="#request">{icon("mail")}{tx("lp.cta")}</a></p>
   </div>
 </section>
 <section class="sec">
   <div class="wrap narrow">
     <div class="sec-head"><h2 data-i18n="lp.get.title">{e(t("lp.get.title"))}</h2></div>
     <ul class="ticks lp-gets">{gets}</ul>
+    <div class="lp-terms" id="price">
+      <h3 data-i18n="lp.terms.title">{e(t("lp.terms.title"))}</h3>
+      <ul>{"".join(f'<li>{icon(ic,"ic sm")}{tx("lp.terms."+k)}</li>' for k, ic in (("price","receipt"),("time","check"),("rev","check")))}</ul>
+    </div>
   </div>
 </section>
 <section class="sec sec-tint" id="how">
@@ -1597,11 +1650,13 @@ def landing_doc():
       <button class="btn btn-primary btn-lg" type="submit">{icon("mail")}{tx("req.submit")}</button>
       <p class="f-ok" id="reqOk" role="status" data-i18n="req.ok" hidden>{e(t("req.ok"))}</p>
       <p class="f-fallback"><span data-i18n="req.fallback">{e(t("req.fallback"))}</span> <a href="mailto:{EMAIL}?subject=Landing%20page%20request"><bdi>{EMAIL}</bdi></a></p>
+      <div class="f-copy" id="reqCopy"><button type="button" class="btn btn-demo btn-sm" data-copy="text">{icon("copy")}{tx("req.copy.text")}</button><button type="button" class="btn btn-demo btn-sm" data-copy="email">{icon("copy")}{tx("req.copy.email")}</button><span class="f-copy-ok" id="reqCopyOk" role="status" hidden data-i18n="req.copy.done">{e(t("req.copy.done"))}</span></div>
+      <p class="f-note f-copy-hint" data-i18n="req.copy.hint">{e(t("req.copy.hint"))}</p>
     </form>
   </div>
 </section>
 </main>
-""" + _tail_i18n('<script src="assets/request.js" defer></script>\n')
+""" + sticky_bar(f'<div class="ms-info"><span class="ms-name" data-i18n="lp.title">{e(t("lp.title"))}</span></div><a class="btn btn-yellow" href="#request">{icon("mail")}{tx("lp.sticky")}</a>', "[data-main-cta], #request, .foot") + _tail_i18n('<script src="assets/request.js" defer></script>\n<script src="assets/sticky.js" defer></script>\n')
 
 open(f"{OUT}/landing-page.html", "w", encoding="utf-8").write(landing_doc())
 print("written landing-page.html")
