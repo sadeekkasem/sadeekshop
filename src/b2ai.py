@@ -114,10 +114,12 @@ def store_node(site_url, description, email, wa_number, payhip, etsy, sikka):
 
 def homepage_graph(PRODUCTS, T, site_url, email, wa_number, payhip, etsy, sikka, buy_link, lang="ar"):
     store = store_node(site_url, T["meta.desc"][lang], email, wa_number, payhip, etsy, sikka)
-    products = [product_node(p, site_url, lang, buy_link) for p in PRODUCTS]
+    # No Product nodes on the homepage: it lists many templates, and Google treats Product markup there as
+    # a merchant listing that asks for shipping and return details, which digital files do not have.
+    # Each template keeps its full Product markup on its own page (product-<id>.html).
     return {
         "@context": "https://schema.org",
-        "@graph": [store, faq_node(T, lang)] + products,
+        "@graph": [store, faq_node(T, lang)],
     }
 
 

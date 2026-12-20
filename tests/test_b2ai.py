@@ -110,63 +110,9 @@ for attrs, body in articles:
         "dl": dl.group(1) if dl else None,
     })
 
-products = [n for n in nodes if "Product" in types(n) and n.get("offers")]
-# exclude nested unique
-by_sku = {}
-for n in products:
-    sku = n.get("sku") or n.get("@id")
-    by_sku[sku] = n
-products = list(by_sku.values())
-if len(products) != len(vis):
-    err(f"Product nodes {len(products)} != visible cards {len(vis)}")
-
-def parse_visible_price(s):
-    if not s:
-        return None
-    if s in ("مجاني", "Free", "Ilmainen"):
-        return 0, "EUR"
-    m = re.search(r"([\d.,]+)\s*€|€\s*([\d.,]+)", s)
-    if not m:
-        return None
-    raw = (m.group(1) or m.group(2)).replace(",", "")
-    n = float(raw)
-    return (int(n) if n.is_integer() else n), "EUR"
-
-for card in vis:
-    node = by_sku.get(card["id"])
-    if not node:
-        err(f"no JSON-LD Product for card {card['id']} ({card['name']})")
-        continue
-    if node.get("name") != card["name"]:
-        err(f"{card['id']}: name {node.get('name')!r} != card {card['name']!r}")
-    offer = node["offers"]
-    if isinstance(offer, list):
-        offer = offer[0]
-    got_price = offer.get("price")
-    exp = parse_visible_price(card["price"])
-    if not exp:
-        err(f"{card['id']}: could not parse visible price {card['price']!r}")
-    else:
-        n, cur = exp
-        if got_price != n:
-            err(f"{card['id']}: price {got_price!r} != visible {n!r} ({card['price']})")
-        if offer.get("priceCurrency") != cur:
-            err(f"{card['id']}: currency {offer.get('priceCurrency')}")
-    avail = offer.get("availability") or ""
-    if card["soon"]:
-        if "PreOrder" not in avail:
-            err(f"{card['id']}: soon card should be PreOrder, got {avail}")
-        if offer.get("url"):
-            err(f"{card['id']}: soon card should not have a buy url in Offer, got {offer.get('url')}")
-    else:
-        if "InStock" not in avail:
-            err(f"{card['id']}: available card should be InStock, got {avail}")
-        if card["buy"] and offer.get("url") != card["buy"]:
-            err(f"{card['id']}: offer url {offer.get('url')!r} != buy button {card['buy']!r}")
-        if card["dl"]:
-            expected = card["dl"] if card["dl"].startswith("http") else "https://www.skillpostapp.com/" + card["dl"]
-            if offer.get("url") != expected:
-                err(f"{card['id']}: free offer url {offer.get('url')!r} != {expected!r}")
+products = [n for n in nodes if "Product" in types(n)]
+if products:
+    err(f"homepage should have no Product nodes (each template has its own page), found {len(products)}")
 
 # Service pages
 clean = load("data-cleaning.html")
