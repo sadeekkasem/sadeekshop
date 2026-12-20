@@ -64,7 +64,44 @@ def sumifs():
     footer(ws, 9, "قالب ميزانية الأسرة ومتابعة المصاريف", "https://www.skillpostapp.com/product-family-expense-tracker.html")
     return wb
 
+def xlookup():
+    wb, ws = base("XLOOKUP")
+    items = [("شامبو", "S101", 4.50), ("صابون", "S102", 1.20), ("معجون", "S103", 2.80), ("فرشاة", "S104", 1.90),
+             ("مناديل", "S105", 2.30), ("منظف", "S106", 3.70), ("كريم", "S107", 5.60), ("عطر", "S108", 12.90)]
+    table(ws, ["الصنف", "الكود", "السعر €"], items)
+    for r in range(2, 10): ws.cell(r, 3).number_format = "0.00"
+    ws["E2"] = "الكود:"; ws["F2"] = "S106"; ws["F2"].fill = IN
+    ws["E3"] = "الصنف:"; ws["F3"] = '=_xlfn.XLOOKUP(F2,B2:B9,A2:A9,"غير موجود")'
+    ws["E4"] = "السعر €:"; ws["F4"] = '=_xlfn.XLOOKUP(F2,B2:B9,C2:C9,"غير موجود")'; ws["F4"].number_format = "0.00"
+    for a in ("E2", "E3", "E4"): ws[a].font = Font(bold=True)
+    for a in ("F3", "F4"): ws[a].fill = RES; ws[a].font = Font(bold=True)
+    for a in ("F2", "F3", "F4"): ws[a].alignment = C; ws[a].border = BOX
+    dv = DataValidation(type="list", formula1="=$B$2:$B$9", allow_blank=False, showErrorMessage=False); ws.add_data_validation(dv); dv.add("F2")
+    ws["E6"] = "جرّب: اختر كودًا في F2، أو اكتب كودًا غير موجود"; ws["E6"].font = Font(bold=True, color=G)
+    ws["E7"] = "يحتاج Excel 2021 أو 365 أو Excel على الويب"; ws["E7"].font = Font(size=9, color="666666")
+    footer(ws, 9, "قالب مخزون وأرباح المحل", "https://www.skillpostapp.com/product-shop-stock-profit.html")
+    return wb
+
+def countifs():
+    wb, ws = base("COUNTIFS")
+    ws.column_dimensions["A"].width = 18
+    rows = [("مطعم الياسمين", "مدفوعة", 80), ("محل النور", "غير مدفوعة", 150), ("صالون ريم", "مدفوعة", 45), ("مطعم الياسمين", "غير مدفوعة", 60),
+            ("مكتب أمل", "غير مدفوعة", 220), ("محل النور", "مدفوعة", 130), ("صالون ريم", "غير مدفوعة", 110), ("مكتب أمل", "مدفوعة", 300)]
+    table(ws, ["العميل", "الحالة", "المبلغ €"], rows)
+    ws["E2"] = "الحالة:"; ws["F2"] = "غير مدفوعة"; ws["F2"].fill = IN
+    ws["E3"] = "عدد الفواتير:"; ws["F3"] = "=COUNTIFS(B2:B9,F2)"
+    ws["E4"] = "منها فوق 100 €:"; ws["F4"] = '=COUNTIFS(B2:B9,F2,C2:C9,">100")'
+    for a in ("E2", "E3", "E4"): ws[a].font = Font(bold=True)
+    for a in ("F3", "F4"): ws[a].fill = RES; ws[a].font = Font(bold=True)
+    for a in ("F2", "F3", "F4"): ws[a].alignment = C; ws[a].border = BOX
+    dv = DataValidation(type="list", formula1='"مدفوعة,غير مدفوعة"', allow_blank=False); ws.add_data_validation(dv); dv.add("F2")
+    ws["E6"] = "جرّب: غيّر الحالة في F2 من القائمة"; ws["E6"].font = Font(bold=True, color=G)
+    footer(ws, 8, "قالب الفواتير Invoice Pro", "https://www.skillpostapp.com/product-invoice-pro.html")
+    return wb
+
 os.makedirs(OUT, exist_ok=True)
 vlookup().save(os.path.join(OUT, "free-vlookup-example.xlsx"))
 sumifs().save(os.path.join(OUT, "free-sumifs-example.xlsx"))
+xlookup().save(os.path.join(OUT, "free-xlookup-example.xlsx"))
+countifs().save(os.path.join(OUT, "free-countifs-example.xlsx"))
 print("ok")

@@ -453,8 +453,8 @@ html.pv-lock{overflow:hidden}
 .page-fn .fn-syn{font-size:16px;white-space:pre-wrap;word-break:break-word;line-height:1.8}
 .fn-syn .fa0{color:#7fb8ff}.fn-syn .fa1{color:#ff8a80}.fn-syn .fa2{color:#ffd166}.fn-syn .fa3{color:#c3a6ff}
 .fn-parts{list-style:none;padding:0!important;margin:16px 0;display:grid;gap:10px}
-.fn-parts li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:12px 14px;background:#fff}
-.fn-parts code{font-size:14px;font-weight:700;border-radius:8px;padding:4px 8px;white-space:nowrap}
+.fn-parts li{display:grid;grid-template-columns:fit-content(42%) 1fr;gap:14px;align-items:start;border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:12px 14px;background:#fff}
+.fn-parts code{font-size:14px;font-weight:700;border-radius:8px;padding:4px 8px;white-space:normal;overflow-wrap:break-word;display:inline-block}
 .fn-parts p{margin:2px 0 0;font-size:16px}
 .fn-parts .fa0 code{background:#e3eeff;color:#1d4fa8}.fn-parts .fa1 code{background:#ffe3e0;color:#b3261e}
 .fn-parts .fa2 code{background:#fff3cf;color:#8a5a00}.fn-parts .fa3 code{background:#efe6ff;color:#5b2fa8}

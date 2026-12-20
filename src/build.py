@@ -1304,6 +1304,21 @@ def _fn_try(f):
 <label>رقم العمود <select id="fnB"><option value="2" selected>2 · السعر</option><option value="3">3 · المخزون</option></select></label>'''
         js = '''const A=$("fnA"),B=$("fnB");function run(){const i=R.findIndex(r=>r[0]===A.value),c=+B.value;
 F.textContent=`=VLOOKUP(B11,A2:C9,${c},FALSE)`;O.textContent=i<0?"#N/A":R[i][c-1];mark(x=>x===i,c)}A.onchange=B.onchange=run;run();'''
+    elif f["try"]["type"] == "xlookup":
+        opts = "".join(f'<option{" selected" if r[1]=="S106" else ""}>{e(r[1])}</option>' for r in f["table"]["rows"]) + '<option>S999</option>'
+        ctrl = f'''<label>الكود (F2) <select id="fnA">{opts}</select></label>
+<label>ترجع <select id="fnB"><option value="1" selected>الصنف (A)</option><option value="3">السعر (C)</option></select></label>'''
+        js = '''const A=$("fnA"),B=$("fnB");function run(){const i=R.findIndex(r=>r[1]===A.value),c=+B.value,L=c===1?"A2:A9":"C2:C9";
+F.textContent=`=XLOOKUP(F2,B2:B9,${L},"غير موجود")`;O.textContent=i<0?"غير موجود":R[i][c-1];mark(x=>x===i,c)}A.onchange=B.onchange=run;run();'''
+    elif f["try"]["type"] == "countifs":
+        sts = []
+        for r in f["table"]["rows"]:
+            if r[1] not in sts: sts.append(r[1])
+        opts = "".join(f'<option{" selected" if c=="غير مدفوعة" else ""}>{e(c)}</option>' for c in sts)
+        ctrl = f'''<label>الحالة (F2) <select id="fnA">{opts}</select></label>
+<label>المبلغ <select id="fnB"><option value="0" selected>أي مبلغ</option><option value="100">أكبر من 100</option></select></label>'''
+        js = '''const A=$("fnA"),B=$("fnB");function run(){const m=+B.value,ok=i=>R[i][1]===A.value&&(!m||+R[i][2]>m);let n=0;R.forEach((r,i)=>{if(ok(i))n++});
+F.textContent=m?`=COUNTIFS(B2:B9,F2,C2:C9,">${m}")`:"=COUNTIFS(B2:B9,F2)";O.textContent=n;mark(ok,2)}A.onchange=B.onchange=run;run();'''
     else:
         cats = []
         for r in f["table"]["rows"]:
