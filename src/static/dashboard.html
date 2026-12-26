@@ -98,7 +98,8 @@ code.u{display:block;direction:ltr;text-align:left;background:var(--bg);border:1
   </div>
 
   <div id="paneP">
-    <div class="bar"><span class="muted">الموقع للعرض فقط: البيع يتم عبر رابط البيع لكل منتج (Payhip أو سكة أو Etsy أو Gumroad).</span><button class="pri" id="addP">+ منتج جديد</button></div>
+    <div class="bar"><span class="muted">الموقع للعرض فقط: البيع يتم عبر رابط البيع لكل منتج (Payhip أو سكة أو Etsy أو Gumroad).</span><span class="row-act"><button type="button" id="bkAll">⬇ نسخة احتياطية للكل</button><button class="pri" id="addP">+ منتج جديد</button></span></div>
+    <div class="card" id="bkMsg" role="status" aria-live="polite" hidden></div>
     <div class="card tw"><table><thead><tr><th>المنتج</th><th>السعر</th><th>الملف</th><th>الحالة</th><th></th></tr></thead><tbody id="pBody"></tbody></table></div>
   </div>
 
@@ -397,6 +398,7 @@ function renderProducts(){
     var act=el("td",{},[el("div",{class:"row-act"},[
       el("button",{text:"تعديل",onclick:function(){openDlg(p);}}),
       el("button",{text:"📤 تجهيز للنشر",onclick:function(){openPrep(p);}}),
+      p.file_path?el("button",{text:"⬇ تنزيل",onclick:function(){downloadOne(p.file_path,p.slug,this);}}):null,
       el("button",{text:p.active?"إخفاء":"إظهار",onclick:function(){toggleActive(p);}}),
       delBtn(p)
     ])]);
@@ -404,6 +406,58 @@ function renderProducts(){
   });
   if(!products.length)b.appendChild(el("tr",{},[el("td",{colspan:"5",class:"muted",text:"لا توجد منتجات. اضغط «+ منتج جديد»."})]));
 }
+/* ---------- backup: download the uploaded files (read only, changes nothing in the store) ---------- */
+function saveBlob(blob,name){
+  var a=el("a",{href:URL.createObjectURL(blob),download:name});document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},10000);
+}
+async function fetchFile(path){ /* throws when the file is refused, missing or empty */
+  var r=await sb.storage.from(BUCKET).download(path);
+  if(r.error)throw r.error;
+  if(!r.data||!r.data.size)throw new Error("الملف فارغ");
+  return r.data;
+}
+function baseName(path){return String(path).split("/").pop();}
+async function downloadOne(path,slug,btn){
+  btn.disabled=true;
+  try{saveBlob(await fetchFile(path),slug+"-"+baseName(path));toast("نزل الملف. ستجده في مجلد التنزيلات.");}
+  catch(e){toast("تعذّر تنزيل الملف: "+explain(e),true);}
+  btn.disabled=false;
+}
+function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
+function backupMsg(lines,bad){
+  var m=$("bkMsg");m.textContent="";m.hidden=false;
+  lines.forEach(function(x,i){m.appendChild(el(i?"div":"b",{text:x}));});
+  m.dataset.state=bad?"bad":"ok";m.style.borderColor=bad?"#c0392b":"";
+}
+$("bkAll").addEventListener("click",async function(){
+  var b=$("bkAll"),label=b.textContent;b.disabled=true;$("bkMsg").hidden=true;
+  try{
+    var r=await sb.from("products").select("*").order("sort_order").order("slug");if(r.error)throw r.error;
+    var all=r.data,have=all.filter(function(p){return p.file_path;}),none=all.filter(function(p){return !p.file_path;});
+    if(!have.length)throw new Error("لا توجد ملفات مرفوعة.");
+    var Z=await loadZip(),z=new Z(),failed=[],bytes=0,rows=[["slug","name","price_eur","version","file","bytes","result"]];
+    for(var i=0;i<have.length;i++){
+      var p=have[i],nm=p.slug+"/"+baseName(p.file_path);b.textContent="تنزيل "+(i+1)+" من "+have.length+"…";
+      try{var f=await fetchFile(p.file_path);z.file(nm,f);bytes+=f.size;rows.push([p.slug,p.name_ar,p.price_eur,p.version,nm,f.size,"ok"]);}
+      catch(e){failed.push({p:p,why:explain(e)});rows.push([p.slug,p.name_ar,p.price_eur,p.version,nm,"","FAILED"]);}
+    }
+    none.forEach(function(p){rows.push([p.slug,p.name_ar,p.price_eur,"","","","no file"]);});
+    if(failed.length===have.length)throw new Error("لم ينزل أي ملف. السبب: "+failed[0].why);
+    z.file("_list.csv","\uFEFF"+rows.map(function(x){return x.map(csvCell).join(",");}).join("\r\n")+"\r\n");
+    z.file("_products.json",JSON.stringify(all,null,2));
+    b.textContent="جارٍ التجميع…";
+    var blob=await z.generateAsync({type:"blob",compression:"STORE"});
+    var d=new Date(),day=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+    var name="SkillPost-Backup-"+day+(failed.length?"-INCOMPLETE":"")+".zip";saveBlob(blob,name);
+    var out=[failed.length?"النسخة ناقصة: نزل "+(have.length-failed.length)+" من "+have.length+" ملفاً.":"النسخة كاملة: "+have.length+" ملفاً، "+(bytes/1048576).toFixed(1)+" ميغابايت."];
+    failed.forEach(function(x){out.push("لم ينزل: "+x.p.name_ar+" — "+x.why);});
+    if(none.length)out.push("بلا ملف مرفوع ("+none.length+"): "+none.map(function(p){return p.name_ar;}).join("، "));
+    out.push("الملف في مجلد التنزيلات: "+name);
+    backupMsg(out,failed.length>0);
+  }catch(e){backupMsg(["لم تُنشأ النسخة الاحتياطية.",explain(e)],true);}
+  b.disabled=false;b.textContent=label;
+});
 function delBtn(p){
   var b=el("button",{class:"bad",text:"حذف"});var armed=false,t=null;
   b.addEventListener("click",function(){
@@ -467,6 +521,7 @@ async function loadFiles(){
     var isCur=f.file_path===cur.file_path;
     var li=el("li",{},[el("span",{text:"نسخة "+f.version+(f.note?" — "+f.note:"")+" · "+new Date(f.created_at).toLocaleDateString("ar")}),
       el("span",{class:"row-act"},[
+        el("button",{type:"button",text:"⬇ تنزيل",onclick:function(){downloadOne(f.file_path,editing.slug,this);}}),
         isCur?el("span",{class:"tag",text:"الحالية"}):el("button",{text:"اعتمد هذه النسخة",onclick:function(){useVersion(f);}}),
         isCur?null:el("button",{class:"bad",text:"حذف النسخة",onclick:function(){delVersion(f);}})
       ])]);
