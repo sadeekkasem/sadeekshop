@@ -99,9 +99,46 @@ def countifs():
     footer(ws, 8, "قالب الفواتير Invoice Pro", "https://www.skillpostapp.com/product-invoice-pro.html")
     return wb
 
+def filter_file(path):
+    """FILTER spills, so it is written with XlsxWriter as a dynamic-array formula (openpyxl cannot mark one)."""
+    import xlsxwriter
+    wb = xlsxwriter.Workbook(path); ws = wb.add_worksheet("FILTER"); ws.right_to_left()
+    for col, w in zip("ABCDEFG", (14, 14, 14, 4, 16, 16, 14)): ws.set_column(f"{col}:{col}", w)
+    head = wb.add_format({"bold": True, "font_color": "#FFFFFF", "bg_color": "#" + G, "align": "center", "border": 1, "border_color": "#D4D4D4", "font_size": 12})
+    cell = wb.add_format({"align": "center", "border": 1, "border_color": "#D4D4D4"})
+    date = wb.add_format({"align": "center", "border": 1, "border_color": "#D4D4D4", "num_format": "d/m"})
+    bold = wb.add_format({"bold": True}); title = wb.add_format({"bold": True, "font_color": "#" + G, "font_size": 13})
+    inp = wb.add_format({"align": "center", "border": 1, "border_color": "#D4D4D4", "bg_color": "#FFF7D6", "bold": True})
+    res = wb.add_format({"align": "center", "bg_color": "#DFF3E7", "bold": True})
+    resd = wb.add_format({"align": "center", "bg_color": "#DFF3E7", "bold": True, "num_format": "d/m"})
+    link = wb.add_format({"font_color": "#0563C1", "underline": 1}); small = wb.add_format({"font_size": 9, "font_color": "#666666"})
+    rows = [(2, "أكل", 18), (4, "بنزين", 40), (6, "أكل", 32), (8, "فواتير", 95), (10, "أكل", 26), (13, "ملابس", 70), (15, "بنزين", 38), (18, "أكل", 44)]
+    for j, h in enumerate(["التاريخ", "الفئة", "المبلغ €"]): ws.write(0, j, h, head)
+    for i, (d, c, a) in enumerate(rows):
+        ws.write_datetime(i + 1, 0, datetime.datetime(2026, 12, d), date); ws.write(i + 1, 1, c, cell); ws.write_number(i + 1, 2, a, cell)
+    ws.write("E2", "الفئة:", bold); ws.write("F2", "أكل", inp)
+    ws.data_validation("F2", {"validate": "list", "source": ["أكل", "بنزين", "فواتير", "ملابس"]})
+    ws.write("E4", "النتيجة تنزل وحدها هنا:", title)
+    ws.set_column("E:E", 16, resd); ws.set_column("F:G", 14, res)
+    ws.write_dynamic_array_formula("E5", '=FILTER(A2:C9,B2:B9=F2,"لا يوجد")')
+    ws.write("E15", "مجموع الفئة €:", bold); ws.write_dynamic_array_formula("F15", "=SUM(FILTER(C2:C9,B2:B9=F2,0))", res)
+    ws.write("E16", "عدد الصفوف:", bold); ws.write_formula("F16", "=COUNTIFS(B2:B9,F2)", res)
+    ws.write("A12", "جرّب:", title)
+    ws.write("A13", "1) غيّر الفئة في F2 من القائمة")
+    ws.write("A14", "2) شوف الصفوف تتغيّر تحت E5")
+    ws.write("A15", "3) لا تكتب شي تحت E5 وإلا يطلع #SPILL!")
+    ws.write("A16", "يحتاج Excel 2021 أو 365 أو Excel على الويب", small)
+    ws.write("A18", "تبي النسخة الكاملة؟", wb.add_format({"bold": True, "font_color": "#" + G}))
+    ws.write_url("A19", "https://www.skillpostapp.com/product-family-expense-tracker.html", link, "قالب ميزانية الأسرة ومتابعة المصاريف")
+    ws.write_url("A21", "https://www.skillpostapp.com/excel-functions.html", wb.add_format({"font_color": "#0563C1", "underline": 1, "font_size": 9}), "شروحات دوال Excel: skillpostapp.com")
+    wb.close()
+
 os.makedirs(OUT, exist_ok=True)
-vlookup().save(os.path.join(OUT, "free-vlookup-example.xlsx"))
-sumifs().save(os.path.join(OUT, "free-sumifs-example.xlsx"))
-xlookup().save(os.path.join(OUT, "free-xlookup-example.xlsx"))
-countifs().save(os.path.join(OUT, "free-countifs-example.xlsx"))
+ONLY = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
+def want(name): return ONLY is None or name in ONLY
+if want("vlookup"): vlookup().save(os.path.join(OUT, "free-vlookup-example.xlsx"))
+if want("sumifs"): sumifs().save(os.path.join(OUT, "free-sumifs-example.xlsx"))
+if want("xlookup"): xlookup().save(os.path.join(OUT, "free-xlookup-example.xlsx"))
+if want("countifs"): countifs().save(os.path.join(OUT, "free-countifs-example.xlsx"))
+if want("filter"): filter_file(os.path.join(OUT, "free-filter-example.xlsx"))
 print("ok")

@@ -1320,6 +1320,16 @@ F.textContent=`=XLOOKUP(F2,B2:B9,${L},"غير موجود")`;O.textContent=i<0?"�
 <label>المبلغ <select id="fnB"><option value="0" selected>أي مبلغ</option><option value="100">أكبر من 100</option></select></label>'''
         js = '''const A=$("fnA"),B=$("fnB");function run(){const m=+B.value,ok=i=>R[i][1]===A.value&&(!m||+R[i][2]>m);let n=0;R.forEach((r,i)=>{if(ok(i))n++});
 F.textContent=m?`=COUNTIFS(B2:B9,F2,C2:C9,">${m}")`:"=COUNTIFS(B2:B9,F2)";O.textContent=n;mark(ok,2)}A.onchange=B.onchange=run;run();'''
+    elif f["try"]["type"] == "filter":
+        cats = []
+        for r in f["table"]["rows"]:
+            if r[1] not in cats: cats.append(r[1])
+        opts = "".join(f'<option{" selected" if c=="أكل" else ""}>{e(c)}</option>' for c in cats)
+        ctrl = f'''<label>الفئة (F2) <select id="fnA">{opts}</select></label>
+<label>المبلغ <select id="fnB"><option value="0" selected>أي مبلغ</option><option value="25">أكبر من 25</option><option value="50">أكبر من 50</option></select></label>'''
+        js = '''const A=$("fnA"),B=$("fnB");function run(){const m=+B.value,ok=i=>R[i][1]===A.value&&(!m||+R[i][2]>m);const hit=R.filter((r,i)=>ok(i));
+F.textContent=m?`=FILTER(A2:C9,(B2:B9=F2)*(C2:C9>${m}),"لا يوجد")`:`=FILTER(A2:C9,B2:B9=F2,"لا يوجد")`;
+const n=hit.length;O.textContent=n?(n===1?"صف واحد: ":n===2?"صفّان: ":`${n} صفوف: `)+hit.map(r=>r[0]+" · "+r[2]+" €").join("، "):"لا يوجد";mark(ok,3)}A.onchange=B.onchange=run;run();'''
     else:
         cats = []
         for r in f["table"]["rows"]:
