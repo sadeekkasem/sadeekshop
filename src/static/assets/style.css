@@ -515,3 +515,13 @@ s.was bdi{-webkit-text-fill-color:currentColor;background:none}
 .lp-terms ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .lp-terms li{display:flex;gap:8px;align-items:flex-start;font-weight:700;color:var(--ink);line-height:1.6}
 .lp-terms .ic{flex:none;width:18px;height:18px;margin-top:4px;color:var(--g6)}
+.fn-how{list-style:none;counter-reset:how;padding:0!important;margin:16px 0;display:grid;gap:10px}
+.fn-how li{counter-increment:how;position:relative;border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:12px 14px;padding-inline-start:56px;background:#fff}
+.fn-how li::before{content:counter(how);position:absolute;inset-inline-start:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--g7);color:#fff;font-weight:800;display:grid;place-items:center}
+.fn-how p{margin:2px 0 0;font-size:16px}
+.fn-ctrl input{font:inherit;font-weight:600;padding:8px 12px;border-radius:10px;border:1px solid #bbb;background:#fff;min-width:150px}
+.fn-rel code,.fn-steps code,.fn-err code{display:inline-block;max-width:100%;overflow-x:auto;white-space:nowrap;vertical-align:bottom}
+.fn-out code{overflow-wrap:anywhere}
+.fn-out{min-width:0}.fn-out code{max-width:100%}
+.fn-out b.txt{font-family:inherit;font-size:19px;line-height:1.7}
+.fn-out code.txt{font-family:inherit;direction:rtl}

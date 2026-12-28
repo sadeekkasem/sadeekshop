@@ -133,6 +133,182 @@ def filter_file(path):
     ws.write_url("A21", "https://www.skillpostapp.com/excel-functions.html", wb.add_format({"font_color": "#0563C1", "underline": 1, "font_size": 9}), "شروحات دوال Excel: skillpostapp.com")
     wb.close()
 
+def label(ws, ref, text):
+    ws[ref] = text; ws[ref].font = Font(bold=True)
+
+def result(ws, ref, formula, fmt=None):
+    ws[ref] = formula; ws[ref].fill = RES; ws[ref].font = Font(bold=True); ws[ref].alignment = C; ws[ref].border = BOX
+    if fmt: ws[ref].number_format = fmt
+
+def note(ws, ref, text, size=None, color=None):
+    ws[ref] = text; ws[ref].font = Font(bold=size is None, size=size or 11, color=color or G)
+
+def if_file():
+    wb, ws = base("IF")
+    rows = [("سامي", 5200, 5000), ("ليلى", 3900, 4000), ("خالد", 6100, 5000), ("منى", 4500, 4500),
+            ("رامي", 2800, 4000), ("هدى", 5600, 5000), ("يوسف", 4100, 4500), ("نور", 4800, 4000)]
+    table(ws, ["البائع", "المبيعات €", "الهدف €"], rows)
+    for col, w in zip("DEFGH", (14, 12, 4, 24, 14)): ws.column_dimensions[col].width = w
+    for j, h in enumerate(["IF", "IF داخل IF"]):
+        c = ws.cell(1, 4 + j, h); c.font = HEAD; c.fill = FILL; c.alignment = C; c.border = BOX
+    for r in range(2, 10):
+        result(ws, f"D{r}", f'=IF(B{r}>=C{r},"حقق الهدف","لم يحقق")')
+        result(ws, f"E{r}", f'=IF(B{r}>=C{r}*1.2,"ممتاز",IF(B{r}>=C{r},"حقق","لم يحقق"))')
+    label(ws, "G2", "عدد اللي حققوا الهدف:"); result(ws, "H2", '=COUNTIF(D2:D9,"حقق الهدف")')
+    label(ws, "G3", "عدد «ممتاز»:"); result(ws, "H3", '=COUNTIF(E2:E9,"ممتاز")')
+    note(ws, "G5", "جرّب: غيّر المبيعات أو الهدف في B وC"); note(ws, "G6", "وشوف النتيجة تتغيّر في D وE", size=10, color="333333")
+    ws["G9"] = "تبي النسخة الكاملة؟"; ws["G9"].font = Font(bold=True, color=G)
+    c = ws["G10"]; c.value = "لوحة المبيعات والمصروفات والأرباح"; c.hyperlink = "https://www.skillpostapp.com/product-sales-profit-dashboard-ar.html"; c.font = Font(color="0563C1", underline="single")
+    c = ws["G12"]; c.value = "شروحات دوال Excel: skillpostapp.com"; c.hyperlink = "https://www.skillpostapp.com/excel-functions.html"; c.font = Font(color="0563C1", underline="single", size=9)
+    return wb
+
+def iferror_file():
+    wb, ws = base("IFERROR")
+    rows = [("حليب", 48, 40), ("أرز", 0, 0), ("زيت", 96, 20), ("شاي", 58, 20), ("سكر", 0, 0), ("قهوة", 128, 20), ("طحين", 22, 20), ("عسل", 89, 10)]
+    table(ws, ["الصنف", "المبيعات €", "الكمية"], rows)
+    for col, w in zip("DEFGH", (14, 16, 4, 22, 16)): ws.column_dimensions[col].width = w
+    for j, h in enumerate(["بدون IFERROR", "مع IFERROR"]):
+        c = ws.cell(1, 4 + j, h); c.font = HEAD; c.fill = FILL; c.alignment = C; c.border = BOX
+    for r in range(2, 10):
+        result(ws, f"D{r}", f"=B{r}/C{r}", "0.00"); result(ws, f"E{r}", f"=IFERROR(B{r}/C{r},0)", "0.00")
+    label(ws, "G2", "الصنف:"); ws["H2"] = "قهوة"; ws["H2"].fill = IN; ws["H2"].alignment = C; ws["H2"].border = BOX
+    dv = DataValidation(type="list", formula1="=$A$2:$A$9", allow_blank=False, showErrorMessage=False); ws.add_data_validation(dv); dv.add("H2")
+    label(ws, "G3", "المبيعات € (بحث):"); result(ws, "H3", '=IFERROR(VLOOKUP(H2,A2:C9,2,FALSE),"غير موجود")')
+    label(ws, "G5", "مجموع العمود D:"); result(ws, "H5", "=SUM(D2:D9)")
+    label(ws, "G6", "مجموع العمود E:"); result(ws, "H6", "=SUM(E2:E9)", "0.00")
+    note(ws, "G8", "لاحظ: خطأ واحد في D يخرّب المجموع"); note(ws, "G9", "اكتب صنف غير موجود في H2 وشوف الرسالة", size=10, color="333333")
+    ws["G11"] = "تبي النسخة الكاملة؟"; ws["G11"].font = Font(bold=True, color=G)
+    c = ws["G12"]; c.value = "قالب Inventory Pro للمخزون والأسعار"; c.hyperlink = "https://www.skillpostapp.com/product-inventory-pro.html"; c.font = Font(color="0563C1", underline="single")
+    c = ws["G14"]; c.value = "شروحات دوال Excel: skillpostapp.com"; c.hyperlink = "https://www.skillpostapp.com/excel-functions.html"; c.font = Font(color="0563C1", underline="single", size=9)
+    return wb
+
+def unique_file(path):
+    import xlsxwriter
+    wb = xlsxwriter.Workbook(path); ws = wb.add_worksheet("UNIQUE"); ws.right_to_left()
+    for col, w in zip("ABCDEFGH", (12, 18, 12, 4, 18, 18, 18, 4)): ws.set_column(f"{col}:{col}", w)
+    head = wb.add_format({"bold": True, "font_color": "#FFFFFF", "bg_color": "#" + G, "align": "center", "border": 1, "border_color": "#D4D4D4", "font_size": 12})
+    cell = wb.add_format({"align": "center", "border": 1, "border_color": "#D4D4D4"})
+    date = wb.add_format({"align": "center", "border": 1, "border_color": "#D4D4D4", "num_format": "d/m"})
+    res = wb.add_format({"align": "center", "bg_color": "#DFF3E7", "bold": True})
+    bold = wb.add_format({"bold": True}); title = wb.add_format({"bold": True, "font_color": "#" + G, "font_size": 12})
+    rows = [(1, "محل النور", 120), (2, "مطعم الياسمين", 80), (4, "محل النور", 60), (5, "صالون ريم", 45),
+            (7, "مكتب أمل", 200), (8, "مطعم الياسمين", 95), (10, "محل النور", 150), (12, "مخبز السنابل", 70)]
+    for j, h in enumerate(["التاريخ", "العميل", "المبلغ €"]): ws.write(0, j, h, head)
+    for i, (d, c, a) in enumerate(rows):
+        ws.write_datetime(i + 1, 0, datetime.datetime(2026, 12, d), date); ws.write(i + 1, 1, c, cell); ws.write_number(i + 1, 2, a, cell)
+    for j, h in enumerate(["UNIQUE", "SORT + UNIQUE", "مرة وحدة بس"]): ws.write(0, 4 + j, h, head)
+    ws.set_column("E:G", 18, res)
+    ws.write_dynamic_array_formula("E2", "=UNIQUE(B2:B9)")
+    ws.write_dynamic_array_formula("F2", "=SORT(UNIQUE(B2:B9))")
+    ws.write_dynamic_array_formula("G2", "=UNIQUE(B2:B9,,TRUE)")
+    ws.write("E11", "عدد العملاء:", bold); ws.write_dynamic_array_formula("F11", "=COUNTA(UNIQUE(B2:B9))", res)
+    ws.write("A12", "جرّب:", title)
+    ws.write("A13", "1) غيّر اسم عميل في العمود B")
+    ws.write("A14", "2) شوف القوائم تتحدّث وحدها")
+    ws.write("A15", "3) لا تكتب شي تحت E2 وF2 وG2 وإلا يطلع #SPILL!")
+    ws.write("A16", "يحتاج Excel 2021 أو 365 أو Excel على الويب", wb.add_format({"font_size": 9, "font_color": "#666666"}))
+    ws.write("A18", "تبي النسخة الكاملة؟", wb.add_format({"bold": True, "font_color": "#" + G}))
+    ws.write_url("A19", "https://www.skillpostapp.com/product-pulse-crm.html", wb.add_format({"font_color": "#0563C1", "underline": 1}), "نظام إدارة العملاء Pulse CRM")
+    ws.write_url("A21", "https://www.skillpostapp.com/excel-functions.html", wb.add_format({"font_color": "#0563C1", "underline": 1, "font_size": 9}), "شروحات دوال Excel: skillpostapp.com")
+    wb.close()
+
+def dates_file():
+    wb, ws = base("DATEDIF و EDATE")
+    rows = [("سامي", (2026, 3, 15), 12), ("ليلى", (2026, 6, 1), 6), ("خالد", (2025, 1, 10), 24), ("منى", (2026, 9, 20), 10),
+            ("رامي", (2025, 11, 5), 18), ("هدى", (2026, 12, 1), 3), ("يوسف", (2026, 2, 28), 12), ("نور", (2026, 8, 31), 6)]
+    table(ws, ["العميل", "أول قسط", "عدد الأشهر"], [(n, datetime.date(*d), m) for n, d, m in rows])
+    for r in range(2, 10): ws.cell(r, 2).number_format = "dd/mm/yyyy"
+    for col, w in zip("DEFGHI", (16, 12, 12, 4, 18, 14)): ws.column_dimensions[col].width = w
+    for j, h in enumerate(["آخر قسط", "مرّ (أشهر)", "باقي (أشهر)"]):
+        c = ws.cell(1, 4 + j, h); c.font = HEAD; c.fill = FILL; c.alignment = C; c.border = BOX
+    label(ws, "H2", "اليوم:"); ws["I2"] = datetime.date(2027, 1, 1); ws["I2"].number_format = "dd/mm/yyyy"; ws["I2"].fill = IN; ws["I2"].alignment = C; ws["I2"].border = BOX
+    for r in range(2, 10):
+        result(ws, f"D{r}", f"=EDATE(B{r},C{r})", "dd/mm/yyyy")
+        result(ws, f"E{r}", f'=DATEDIF(B{r},$I$2,"m")')
+        result(ws, f"F{r}", f'=MAX(0,C{r}-DATEDIF(B{r},$I$2,"m"))')
+    note(ws, "H4", "جرّب: غيّر «اليوم» في I2"); note(ws, "H5", "أو اكتب فيها =TODAY()", size=10, color="333333")
+    note(ws, "H6", "في الصفحة «اليوم» في F2، هنا في I2", size=9, color="666666")
+    ws["H9"] = "تبي النسخة الكاملة؟"; ws["H9"].font = Font(bold=True, color=G)
+    c = ws["H10"]; c.value = "نظام الأقساط والمديونيات"; c.hyperlink = "https://www.skillpostapp.com/product-installments-pro-ar.html"; c.font = Font(color="0563C1", underline="single")
+    c = ws["H12"]; c.value = "شروحات دوال Excel: skillpostapp.com"; c.hyperlink = "https://www.skillpostapp.com/excel-functions.html"; c.font = Font(color="0563C1", underline="single", size=9)
+    return wb
+
+def networkdays_file():
+    wb, ws = base("NETWORKDAYS")
+    ar = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس"]
+    rows = []
+    for m, n in enumerate(ar, 1):
+        a = datetime.date(2027, m, 1); b = datetime.date(2027, m + 1, 1) - datetime.timedelta(1); rows.append((n, a, b))
+    table(ws, ["الشهر", "أول يوم", "آخر يوم"], rows)
+    for r in range(2, 10):
+        for c in (2, 3): ws.cell(r, c).number_format = "dd/mm/yyyy"
+    for col, w in zip("DEFGHI", (14, 14, 12, 4, 22, 14)): ws.column_dimensions[col].width = w
+    for j, h in enumerate(["السبت والأحد", "الجمعة والسبت", "الجمعة فقط"]):
+        c = ws.cell(1, 4 + j, h); c.font = HEAD; c.fill = FILL; c.alignment = C; c.border = BOX
+    for r in range(2, 10):
+        result(ws, f"D{r}", f"=NETWORKDAYS(B{r},C{r})")
+        result(ws, f"E{r}", f"=NETWORKDAYS.INTL(B{r},C{r},7)")
+        result(ws, f"F{r}", f"=NETWORKDAYS.INTL(B{r},C{r},16)")
+    label(ws, "H2", "إجازات رسمية:")
+    for i, d in enumerate([datetime.date(2027, 1, 1), datetime.date(2027, 1, 6), None]):
+        c = ws.cell(3 + i, 8, d); c.number_format = "dd/mm/yyyy"; c.fill = IN; c.alignment = C; c.border = BOX
+    label(ws, "H7", "يناير مع الإجازات:"); result(ws, "I7", "=NETWORKDAYS(B2,C2,$H$3:$H$5)")
+    note(ws, "H9", "جرّب: غيّر تواريخ الإجازات في H3:H5"); note(ws, "H10", "الأمثلة تواريخ للتجربة، اكتب إجازات بلدك", size=9, color="666666")
+    ws["H12"] = "تبي النسخة الكاملة؟"; ws["H12"].font = Font(bold=True, color=G)
+    c = ws["H13"]; c.value = "مسير الرواتب Payroll Pro"; c.hyperlink = "https://www.skillpostapp.com/product-payroll-pro.html"; c.font = Font(color="0563C1", underline="single")
+    c = ws["H15"]; c.value = "شروحات دوال Excel: skillpostapp.com"; c.hyperlink = "https://www.skillpostapp.com/excel-functions.html"; c.font = Font(color="0563C1", underline="single", size=9)
+    return wb
+
+def dropdown_file():
+    wb, ws = base("القائمة المنسدلة")
+    ws.column_dimensions["A"].width = 18
+    rows = [("مطعم الياسمين", 80, "مدفوعة"), ("محل النور", 150, "غير مدفوعة"), ("صالون ريم", 45, "مدفوعة"), ("مكتب أمل", 220, "متأخرة"),
+            ("مخبز السنابل", 70, "مدفوعة"), ("محل النور", 130, "غير مدفوعة"), ("صالون ريم", 110, "متأخرة"), ("مكتب أمل", 300, "مدفوعة")]
+    table(ws, ["العميل", "المبلغ €", "الحالة"], rows)
+    for r in range(2, 10): ws.cell(r, 3).fill = IN
+    dv = DataValidation(type="list", formula1='"مدفوعة,غير مدفوعة,متأخرة"', allow_blank=True, showErrorMessage=True,
+                        errorTitle="قيمة غير مقبولة", error="اختر من القائمة: مدفوعة أو غير مدفوعة أو متأخرة")
+    ws.add_data_validation(dv); dv.add("C2:C30")
+    for col, w in zip("EF", (22, 12)): ws.column_dimensions[col].width = w
+    label(ws, "E2", "مدفوعة:"); result(ws, "F2", '=COUNTIFS(C2:C30,"مدفوعة")')
+    label(ws, "E3", "غير مدفوعة:"); result(ws, "F3", '=COUNTIFS(C2:C30,"غير مدفوعة")')
+    label(ws, "E4", "متأخرة:"); result(ws, "F4", '=COUNTIFS(C2:C30,"متأخرة")')
+    label(ws, "E5", "مبلغ المتأخرة €:"); result(ws, "F5", '=SUMIFS(B2:B30,C2:C30,"متأخرة")')
+    note(ws, "E7", "جرّب: اختر حالة من السهم في العمود C"); note(ws, "E8", "واكتب «مدفوع» بيدك وشوف Excel يرفضها", size=10, color="333333")
+    note(ws, "E9", "القائمة جاهزة لين الصف 30 لفواتير جديدة", size=9, color="666666")
+    ws["E11"] = "تبي النسخة الكاملة؟"; ws["E11"].font = Font(bold=True, color=G)
+    c = ws["E12"]; c.value = "قالب الفواتير Invoice Pro"; c.hyperlink = "https://www.skillpostapp.com/product-invoice-pro.html"; c.font = Font(color="0563C1", underline="single")
+    c = ws["E14"]; c.value = "شروحات Excel: skillpostapp.com"; c.hyperlink = "https://www.skillpostapp.com/excel-functions.html"; c.font = Font(color="0563C1", underline="single", size=9)
+    return wb
+
+def pivot_file():
+    wb, ws = base("البيانات")
+    rows = [("يناير", "إيجار", 800), ("يناير", "كهرباء", 150), ("فبراير", "إيجار", 800), ("فبراير", "كهرباء", 170),
+            ("مارس", "إيجار", 800), ("مارس", "كهرباء", 140), ("أبريل", "إيجار", 800), ("أبريل", "كهرباء", 160)]
+    table(ws, ["الشهر", "الحساب", "المبلغ €"], rows)
+    ws.column_dimensions["E"].width = 44
+    note(ws, "E1", "جرّب الجدول المحوري:")
+    for i, t in enumerate(["1) اضغط على أي خلية في الجدول", "2) إدراج ← PivotTable ← ورقة عمل جديدة ← موافق",
+                           "3) اسحب «الحساب» إلى الصفوف، و«المبلغ» إلى القيم", "4) قارن نتيجتك بورقة «الملخّص للمقارنة»",
+                           "5) أضف صف جديد، وبعدين زر أيمن ← تحديث"]):
+        ws.cell(2 + i, 5, t)
+    ws["E9"] = "تبي النسخة الكاملة؟"; ws["E9"].font = Font(bold=True, color=G)
+    c = ws["E10"]; c.value = "اليومية الأمريكية وميزان المراجعة"; c.hyperlink = "https://www.skillpostapp.com/product-american-journal.html"; c.font = Font(color="0563C1", underline="single")
+    c = ws["E12"]; c.value = "شروحات Excel: skillpostapp.com"; c.hyperlink = "https://www.skillpostapp.com/excel-functions.html"; c.font = Font(color="0563C1", underline="single", size=9)
+    s2 = wb.create_sheet("الملخّص للمقارنة"); s2.sheet_view.rightToLeft = True
+    for col, w in zip("ABDE", (14, 14, 14, 14)): s2.column_dimensions[col].width = w
+    for j, h in enumerate(["الحساب", "المجموع €"]):
+        c = s2.cell(1, 1 + j, h); c.font = HEAD; c.fill = FILL; c.alignment = C; c.border = BOX
+    for i, a in enumerate(["إيجار", "كهرباء"]):
+        s2.cell(2 + i, 1, a).border = BOX; result(s2, f"B{2+i}", f"=SUMIFS('البيانات'!C2:C9,'البيانات'!B2:B9,A{2+i})")
+    s2["A4"] = "الإجمالي"; s2["A4"].font = Font(bold=True); result(s2, "B4", "=SUM(B2:B3)")
+    for j, h in enumerate(["الشهر", "المجموع €"]):
+        c = s2.cell(1, 4 + j, h); c.font = HEAD; c.fill = FILL; c.alignment = C; c.border = BOX
+    for i, m in enumerate(["يناير", "فبراير", "مارس", "أبريل"]):
+        s2.cell(2 + i, 4, m).border = BOX; result(s2, f"E{2+i}", f"=SUMIFS('البيانات'!C2:C9,'البيانات'!A2:A9,D{2+i})")
+    s2["A7"] = "هذه الورقة بصيغ SUMIFS، عشان تتأكد إن جدولك المحوري صح."; s2["A7"].font = Font(size=10, color="666666")
+    return wb
+
 os.makedirs(OUT, exist_ok=True)
 ONLY = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
 def want(name): return ONLY is None or name in ONLY
@@ -141,4 +317,11 @@ if want("sumifs"): sumifs().save(os.path.join(OUT, "free-sumifs-example.xlsx"))
 if want("xlookup"): xlookup().save(os.path.join(OUT, "free-xlookup-example.xlsx"))
 if want("countifs"): countifs().save(os.path.join(OUT, "free-countifs-example.xlsx"))
 if want("filter"): filter_file(os.path.join(OUT, "free-filter-example.xlsx"))
+if want("if"): if_file().save(os.path.join(OUT, "free-if-example.xlsx"))
+if want("iferror"): iferror_file().save(os.path.join(OUT, "free-iferror-example.xlsx"))
+if want("unique"): unique_file(os.path.join(OUT, "free-unique-example.xlsx"))
+if want("dates"): dates_file().save(os.path.join(OUT, "free-datedif-edate-example.xlsx"))
+if want("networkdays"): networkdays_file().save(os.path.join(OUT, "free-networkdays-example.xlsx"))
+if want("dropdown"): dropdown_file().save(os.path.join(OUT, "free-dropdown-list-example.xlsx"))
+if want("pivot"): pivot_file().save(os.path.join(OUT, "free-pivot-table-example.xlsx"))
 print("ok")
