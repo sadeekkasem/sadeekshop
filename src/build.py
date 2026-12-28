@@ -291,6 +291,7 @@ def card(p, i):
 </article>'''
 
 def header(pre, cur=""):
+    skill_link = f'<a href="skill.html" data-i18n="nav.skill">{e(t("nav.skill"))}</a>' if SC.SKILL_PAGE_ON else ""
     h = f'''<header class="top">
   <div class="wrap top-in">
     <a class="brand" href="{pre or "#main"}" aria-label="SkillPostApp"><img src="assets/icon-72.png" width="36" height="36" alt=""><span>SkillPost<b>App</b></span></a>
@@ -314,7 +315,7 @@ def header(pre, cur=""):
         <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
         <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
         <a href="shop-inventory.html" data-i18n="nav.stock">{e(t("nav.stock"))}</a>
-        <a href="skill.html" data-i18n="nav.skill">{e(t("nav.skill"))}</a>
+        {skill_link}
       </div>
     </details>
     <details class="burger">
@@ -334,7 +335,7 @@ def header(pre, cur=""):
       <a href="finnish-vat-calculator.html" data-i18n="nav.vat">{e(t("nav.vat"))}</a>
       <a href="dish-cost-menu-pricing.html" data-i18n="nav.dish">{e(t("nav.dish"))}</a>
       <a href="shop-inventory.html" data-i18n="nav.stock">{e(t("nav.stock"))}</a>
-      <a href="skill.html" data-i18n="nav.skill">{e(t("nav.skill"))}</a>
+      {skill_link}
       <a href="custom-template.html" data-i18n="nav.custom">{e(t("nav.custom"))}</a>
       </div>
     </details>
@@ -1735,8 +1736,9 @@ def skill_doc():
 </main>
 """ + _tail_i18n('<script src="assets/skill.js" defer></script>\n')
 
-open(f"{OUT}/skill.html", "w", encoding="utf-8").write(skill_doc())
-print("written skill.html")
+if SC.SKILL_PAGE_ON:
+    open(f"{OUT}/skill.html", "w", encoding="utf-8").write(skill_doc())
+    print("written skill.html")
 
 # data-cleaning: Service JSON-LD from the visible prices on that page
 WA_URL = f"https://wa.me/{WA_NUMBER}"
@@ -1757,7 +1759,7 @@ _sitemap_pages = [
     ("", _today, "weekly", "1.0"),
     ("custom-template.html", _today, "monthly", "0.8"),
     ("landing-page.html", _today, "monthly", "0.9"),
-    ("skill.html", _today, "monthly", "0.9"),
+    *([("skill.html", _today, "monthly", "0.9")] if SC.SKILL_PAGE_ON else []),
     ("finnish-vat-calculator.html", _today, "monthly", "0.8"),
     ("dish-cost-menu-pricing.html", _today, "monthly", "0.8"),
     ("shop-inventory.html", _today, "monthly", "0.8"),

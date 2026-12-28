@@ -244,6 +244,7 @@ SIKKA_SALES_OFF = True
 SIKKA_BACK_AFTER_OFFER = True
 
 # ---- Skill: the Windows spreadsheet & bookkeeping program (download page skill.html) ----
+SKILL_PAGE_ON = False     # False = page, menu links and sitemap entry are hidden; set True to show Skill again
 SKILL_VERSION = "1.8.0"   # shown until the page reads the live version from update.txt
 # The download always comes straight from the Skill update repository, so a new release is live here
 # the moment it is published there - no site change needed.
