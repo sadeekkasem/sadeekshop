@@ -1320,6 +1320,61 @@ F.textContent=`=XLOOKUP(F2,B2:B9,${L},"غير موجود")`;O.textContent=i<0?"�
 <label>المبلغ <select id="fnB"><option value="0" selected>أي مبلغ</option><option value="100">أكبر من 100</option></select></label>'''
         js = '''const A=$("fnA"),B=$("fnB");function run(){const m=+B.value,ok=i=>R[i][1]===A.value&&(!m||+R[i][2]>m);let n=0;R.forEach((r,i)=>{if(ok(i))n++});
 F.textContent=m?`=COUNTIFS(B2:B9,F2,C2:C9,">${m}")`:"=COUNTIFS(B2:B9,F2)";O.textContent=n;mark(ok,2)}A.onchange=B.onchange=run;run();'''
+    elif f["try"]["type"] == "if":
+        opts = "".join(f'<option value="{i}">{e(r[0])}</option>' for i, r in enumerate(f["table"]["rows"]))
+        ctrl = f'''<label>البائع <select id="fnA">{opts}</select></label>
+<label>الصيغة <select id="fnB"><option value="s" selected>IF بسيطة</option><option value="n">IF داخل IF</option><option value="i">IFS</option></select></label>'''
+        js = '''const A=$("fnA"),B=$("fnB");function run(){const i=+A.value,r=i+2,s=+R[i][1],t=+R[i][2],m=B.value;let v;
+if(m==="s"){v=s>=t?"حقق الهدف":"لم يحقق";F.textContent=`=IF(B${r}>=C${r},"حقق الهدف","لم يحقق")`}
+else{v=s>=t*1.2?"ممتاز":s>=t?"حقق":"لم يحقق";F.textContent=m==="n"?`=IF(B${r}>=C${r}*1.2,"ممتاز",IF(B${r}>=C${r},"حقق","لم يحقق"))`:`=IFS(B${r}>=C${r}*1.2,"ممتاز",B${r}>=C${r},"حقق",TRUE,"لم يحقق")`}
+O.textContent=v;mark(x=>x===i,2)}A.onchange=B.onchange=run;run();'''
+    elif f["try"]["type"] == "iferror":
+        opts = "".join(f'<option value="{i}"{" selected" if i == 1 else ""}>{e(r[0])}</option>' for i, r in enumerate(f["table"]["rows"]))
+        ctrl = f'''<label>الصنف <select id="fnA">{opts}</select></label>
+<label>الصيغة <select id="fnB"><option value="0">بدون IFERROR</option><option value="1" selected>مع IFERROR</option></select></label>'''
+        js = '''const A=$("fnA"),B=$("fnB");function run(){const i=+A.value,r=i+2,s=+R[i][1],q=+R[i][2],w=B.value==="1";
+F.textContent=w?`=IFERROR(B${r}/C${r},0)`:`=B${r}/C${r}`;O.textContent=q===0?(w?"0":"#DIV/0!"):(s/q).toFixed(2);mark(x=>x===i,3)}A.onchange=B.onchange=run;run();'''
+    elif f["try"]["type"] == "unique":
+        ctrl = '''<label>تبي <select id="fnA"><option value="a" selected>كل العملاء بدون تكرار</option><option value="s">مرتبين أبجديًا</option><option value="o">اللي اشتروا مرة وحدة بس</option></select></label>'''
+        js = '''const A=$("fnA");function run(){const m=A.value,c={},first={};R.forEach((r,i)=>{c[r[1]]=(c[r[1]]||0)+1;if(!(r[1] in first))first[r[1]]=i});
+let L=Object.keys(first);if(m==="s")L=L.slice().sort((a,b)=>a.localeCompare(b,"ar"));if(m==="o")L=L.filter(n=>c[n]===1);
+F.textContent=m==="s"?"=SORT(UNIQUE(B2:B9))":m==="o"?"=UNIQUE(B2:B9,,TRUE)":"=UNIQUE(B2:B9)";
+O.textContent=L.length+" · "+L.join("، ");mark(i=>m==="o"?c[R[i][1]]===1:first[R[i][1]]===i,2)}A.onchange=run;run();'''
+    elif f["try"]["type"] == "dates":
+        opts = "".join(f'<option value="{i}">{e(r[0])}</option>' for i, r in enumerate(f["table"]["rows"]))
+        today = f["try"]["today"]
+        ctrl = f'''<label>العميل <select id="fnA">{opts}</select></label>
+<label>اليوم (F2): {e(today)} <select id="fnB"><option value="e" selected>تاريخ آخر قسط (EDATE)</option><option value="m">كم شهر مرّ (DATEDIF)</option><option value="r">كم شهر باقي</option></select></label>'''
+        js = '''const A=$("fnA"),B=$("fnB"),P=t=>{const[d,m,y]=t.split("/").map(Number);return{d,m,y}},TD=P("%s"),pad=n=>String(n).padStart(2,"0");
+function edate(a,k){let m=a.m-1+k,y=a.y+Math.floor(m/12);m=((m%%12)+12)%%12;const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return pad(Math.min(a.d,last))+"/"+pad(m+1)+"/"+y}
+const fm=n=>n===1?"شهر واحد":n===2?"شهران":n>=3&&n<=10?n+" أشهر":n+" شهرًا";function dif(a,b){return(b.y-a.y)*12+(b.m-a.m)-(b.d<a.d?1:0)}
+function run(){const i=+A.value,r=i+2,a=P(R[i][1]),k=+R[i][2],m=B.value;let v;
+if(m==="e"){v=edate(a,k);F.textContent=`=EDATE(B${r},C${r})`}else if(m==="m"){v=fm(dif(a,TD));F.textContent=`=DATEDIF(B${r},$F$2,"m")`}
+else{v=fm(Math.max(0,k-dif(a,TD)));F.textContent=`=MAX(0,C${r}-DATEDIF(B${r},$F$2,"m"))`}
+O.textContent=v;mark(x=>x===i,m==="e"?2:3)}A.onchange=B.onchange=run;run();''' % today
+    elif f["try"]["type"] == "workdays":
+        opts = "".join(f'<option value="{i}">{e(r[0])}</option>' for i, r in enumerate(f["table"]["rows"]))
+        ctrl = f'''<label>الشهر <select id="fnA">{opts}</select></label>
+<label>العطلة الأسبوعية <select id="fnB"><option value="1" selected>السبت والأحد</option><option value="7">الجمعة والسبت</option><option value="16">الجمعة فقط</option></select></label>'''
+        js = '''const A=$("fnA"),B=$("fnB"),W={"1":[6,0],"7":[5,6],"16":[5]},P=t=>{const[d,m,y]=t.split("/").map(Number);return Date.UTC(y,m-1,d)};
+function run(){const i=+A.value,r=i+2,c=B.value,off=W[c];let n=0;for(let t=P(R[i][1]);t<=P(R[i][2]);t+=864e5){if(!off.includes(new Date(t).getUTCDay()))n++}
+F.textContent=c==="1"?`=NETWORKDAYS(B${r},C${r})`:`=NETWORKDAYS.INTL(B${r},C${r},${c})`;O.textContent=n+" يوم عمل";mark(x=>x===i,0)}A.onchange=B.onchange=run;run();'''
+    elif f["try"]["type"] == "dropdown":
+        ch = f["try"]["options"]
+        opts = "".join(f'<option>{e(c)}</option>' for c in ch)
+        ctrl = f'''<label>اختر من القائمة <select id="fnA">{opts}</select></label>
+<label>أو اكتب بنفسك <input id="fnB" type="text" autocomplete="off" placeholder="مثلًا: مدفوع"></label>'''
+        js = '''const A=$("fnA"),B=$("fnB"),CH=%s;F.textContent="السماح: قائمة · المصدر: "+CH.join(",");
+function run(src){if(src==="a")B.value="";const t=B.value.trim(),v=t||A.value;if(t&&!CH.includes(t)){O.textContent=`مرفوض ✗ «${t}» مو من القائمة، فـ Excel ما يقبلها`;mark(()=>false,0);return}
+const n=R.filter(r=>r[2]===v).length,w=n===1?"صف واحد":n===2?"صفّان":n+" صفوف";O.textContent=`مقبول ✓ «${v}» · في الجدول ${w} بهذي الحالة`;mark(i=>R[i][2]===v,3)}
+A.onchange=()=>run("a");B.oninput=()=>run("b");run("a");''' % json.dumps(ch, ensure_ascii=False)
+    elif f["try"]["type"] == "pivot":
+        ctrl = '''<label>الصفوف <select id="fnA"><option value="1" selected>الحساب</option><option value="0">الشهر</option></select></label>
+<label>القيم <select id="fnB"><option value="s" selected>مجموع المبلغ</option><option value="c">عدد</option><option value="a">متوسط المبلغ</option></select></label>'''
+        js = '''const A=$("fnA"),B=$("fnB");function run(){const k=+A.value,m=B.value,G={};R.forEach(r=>{(G[r[k]]=G[r[k]]||[]).push(+r[2])});
+const f=a=>m==="c"?a.length:m==="a"?(a.reduce((x,y)=>x+y,0)/a.length):a.reduce((x,y)=>x+y,0),fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1),all=R.map(r=>+r[2]);
+F.textContent="الصفوف: "+(k===1?"الحساب":"الشهر")+" · القيم: "+B.options[B.selectedIndex].text;
+O.textContent=Object.keys(G).map(g=>g+": "+fmt(f(G[g]))).join(" · ")+" · الإجمالي: "+fmt(f(all));mark(()=>false,0)}A.onchange=B.onchange=run;run();'''
     elif f["try"]["type"] == "filter":
         cats = []
         for r in f["table"]["rows"]:
@@ -1338,9 +1393,11 @@ const n=hit.length;O.textContent=n?(n===1?"صف واحد: ":n===2?"صفّان: "
         ctrl = f'<label>الفئة (F2) <select id="fnA">{opts}</select></label>'
         js = '''const A=$("fnA");function run(){let s=0;R.forEach(r=>{if(r[1]===A.value)s+=+r[2]});
 F.textContent="=SUMIFS(C2:C9,B2:B9,F2)";O.textContent=s;mark(i=>R[i][1]===A.value,3)}A.onchange=run;run();'''
+    txt_f = f["try"]["type"] in ("dropdown", "pivot")
+    txt_o = f["try"]["type"] in ("dropdown", "pivot", "unique", "filter", "if", "dates", "workdays")
     return f'''<div class="fn-try" id="fnTry">
 <div class="fn-ctrl">{ctrl}</div>
-<div class="fn-out"><code dir="ltr" id="fnF"></code><span>النتيجة:</span><b id="fnO"></b></div>
+<div class="fn-out"><code dir="{"rtl" if txt_f else "ltr"}" id="fnF"{' class="txt"' if txt_f else ""}></code><span>النتيجة:</span><b id="fnO"{' class="txt"' if txt_o else ""}></b></div>
 </div>
 <script>(()=>{{const $=id=>document.getElementById(id),R={rows},F=$("fnF"),O=$("fnO"),T=document.querySelectorAll(".fn-ex .xl tr[data-i]");
 function mark(ok,col){{T.forEach((tr,i)=>{{const on=ok(i);tr.classList.toggle("on",on);[...tr.children].forEach((td,j)=>td.classList.toggle("hit",on&&j===col))}})}}
@@ -1375,6 +1432,11 @@ def fn_doc(i, f):
         {"@type": "ListItem", "position": 3, "name": f["name"], "item": url}]}
     ld = {"@context": "https://schema.org", "@graph": [art, crumbs]}
     parts = "".join(f'<li class="fa{j}"><code dir="ltr">{e(a)}</code><div><b>{e(q)}</b><p>{e(d)}</p></div></li>' for j, (a, q, d) in enumerate(f["parts"]))
+    if f.get("syntax"):
+        syn_block = f'<h2>الصيغة العامة</h2>\n  <pre class="fn-syn" dir="ltr">{_fn_syntax(f)}</pre>\n  <ol class="fn-parts">{parts}</ol>'
+    else:  # a feature, not a function (dropdown list, PivotTable): numbered steps instead of a formula
+        how = "".join(f'<li><b>{e(q)}</b><p>{e(d)}</p></li>' for _, q, d in f["parts"])
+        syn_block = f'<h2>{e(f.get("steps_title", "طريقة العمل"))}</h2>\n  <ol class="fn-how">{how}</ol>'
     steps = "".join(f"<li>{s}</li>" for s in f["steps"])
     mistakes = "".join(f'<details class="fn-err"><summary>{e(a)}</summary><p>{b}</p></details>' for a, b in f["mistakes"])
     related = "".join(f'<li><code dir="ltr">{e(a)}</code> {e(b)}</li>' for a, b in f["related"])
@@ -1394,13 +1456,11 @@ def fn_doc(i, f):
 <main id="main">
 <nav class="wrap narrow pp-crumbs" aria-label="breadcrumb"><a href="excel-functions.html">{tx("nav.functions")}</a> / <span dir="ltr">{e(f["name"])}</span></nav>
 <article class="sec"><div class="wrap narrow art">
-  <div class="fn-ep">دالة في 30 ثانية · الحلقة {f["episode"]}</div>
+  <div class="fn-ep">{"دالة في 30 ثانية" if f.get("syntax") else "Excel في 30 ثانية"} · الحلقة {f["episode"]}</div>
   <h1>{e(f["title"])}</h1>
   <p class="fn-one"><b dir="ltr">{e(f["name"])}</b> {e(f["one"])}</p>
   {video_html}
-  <h2>الصيغة العامة</h2>
-  <pre class="fn-syn" dir="ltr">{_fn_syntax(f)}</pre>
-  <ol class="fn-parts">{parts}</ol>
+  {syn_block}
   <h2>مثال عملي</h2>
   <div class="fn-ex">{_fn_table(f)}</div>
   <ol class="fn-steps">{steps}</ol>
@@ -1423,7 +1483,7 @@ def fn_doc(i, f):
 
 def functions_index():
     url = SITE_URL + "excel-functions.html"
-    cards = "".join(f'<li class="art-card"><a href="excel-{f["slug"]}.html"><h2><span dir="ltr">{e(f["name"])}</span>: {e(f["one"])}</h2><p>الحلقة {f["episode"]} · صيغة، مثال، أخطاء شائعة، وملف مجاني</p><span class="art-go">{tx("art.read")} ←</span></a></li>' for f in FUNCTIONS)
+    cards = "".join(f'<li class="art-card"><a href="excel-{f["slug"]}.html"><h2><span dir="ltr">{e(f["name"])}</span>: {e(f["one"])}</h2><p>الحلقة {f["episode"]} · {"صيغة" if f.get("syntax") else "خطوات"}، مثال، أخطاء شائعة، وملف مجاني</p><span class="art-go">{tx("art.read")} ←</span></a></li>' for f in FUNCTIONS)
     desc = "شرح دوال Excel بالعربي ببساطة: كل دالة بصيغتها وشرح كل جزء، مثال عملي، أخطاء شائعة، وملف Excel مجاني للتجربة."
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "شرح دوال Excel بالعربي", "description": desc, "url": url, "inLanguage": "ar"}
     return _page_head("شرح دوال Excel بالعربي مع أمثلة وملفات مجانية | SkillPostApp", desc, url, "website", None, ld) + f"""
