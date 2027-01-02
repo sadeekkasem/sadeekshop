@@ -1184,6 +1184,7 @@ def _page_tail():
     return f"""{FOOT}
 <script>window.I18N={i18n};</script>
 <script src="assets/app.js" defer></script>
+<script src="assets/track.js" defer></script>
 </body>
 </html>
 """
